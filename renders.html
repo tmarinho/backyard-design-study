@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Backyard Design Study — 3D Renders (9A / 9B / 9C)</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: #f6f7f9; color: #0f172a; }
+    .pill-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; transition: all 120ms ease; cursor: pointer; }
+    .pill-btn[aria-pressed="true"] { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-3 py-2 shadow-sm">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <nav class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+        <a href="./index.html" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white no-underline">3D Model</a>
+        <a href="./renders.html" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white no-underline">3D Renders</a>
+        <a href="./blueprints.html" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white no-underline">2D Plans</a>
+      </nav>
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+        <button type="button" data-r="9A" aria-pressed="true" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">★ 9A: Split L-Wrap</button>
+        <button type="button" data-r="9B" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">9B: Simple Roof</button>
+        <button type="button" data-r="9C" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">9C: NE Stack</button>
+        <button type="button" data-r="ALL" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Compare All 3</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-3 sm:p-5 space-y-4">
+    <div id="single-view" class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+      <div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
+        <img id="main-img" src="./assets/render_9a.jpg" alt="Option 9A Render" class="w-full h-auto block" />
+      </div>
+      <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm leading-relaxed text-slate-800 space-y-2">
+        <div id="main-caption"></div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white no-underline">Spin in Exact 1:1 3D Model →</a>
+          <a href="./blueprints.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-800 no-underline">View Scaled 2D Blueprints →</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="setR('9A')" id="th-9A" class="rounded-lg overflow-hidden border-2 border-emerald-600 text-left bg-slate-50">
+          <img src="./assets/render_9a.jpg" alt="9A" class="w-full h-auto block" />
+          <div class="px-2 py-1 text-[11px] font-bold truncate">★ 9A · Split L-Wrap</div>
+        </button>
+        <button type="button" onclick="setR('9B')" id="th-9B" class="rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85">
+          <img src="./assets/render_9b.jpg" alt="9B" class="w-full h-auto block" />
+          <div class="px-2 py-1 text-[11px] font-bold truncate">9B · Simple Roof</div>
+        </button>
+        <button type="button" onclick="setR('9C')" id="th-9C" class="rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85">
+          <img src="./assets/render_9c.jpg" alt="9C" class="w-full h-auto block" />
+          <div class="px-2 py-1 text-[11px] font-bold truncate">9C · NE Stack</div>
+        </button>
+      </div>
+    </div>
+
+    <div id="grid-view" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div onclick="setR('9A')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
+        <img src="./assets/render_9a.jpg" alt="Option 9A" class="w-full h-auto block" />
+        <div class="p-3 text-xs space-y-1">
+          <div class="font-bold text-emerald-700 text-sm">★ Option 9A — Split L-Wrap</div>
+          <p class="text-slate-600 m-0">233 SF L-roof (0 FAR) wrapping both glass walls · Covered L-sofa + Covered 6-seat dining · <strong>315 SF play turf</strong>.</p>
+        </div>
+      </div>
+      <div onclick="setR('9B')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
+        <img src="./assets/render_9b.jpg" alt="Option 9B" class="w-full h-auto block" />
+        <div class="p-3 text-xs space-y-1">
+          <div class="font-bold text-blue-700 text-sm">Option 9B — Simple Roof + Oak Terrace</div>
+          <p class="text-slate-600 m-0">Simplest 147 SF dining roof + 3' rain eave · Open-sky L-sofa in afternoon oak shade · <strong>353 SF play turf (Biggest!)</strong>.</p>
+        </div>
+      </div>
+      <div onclick="setR('9C')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
+        <img src="./assets/render_9c.jpg" alt="Option 9C" class="w-full h-auto block" />
+        <div class="p-3 text-xs space-y-1">
+          <div class="font-bold text-purple-700 text-sm">Option 9C — Single NE Stack</div>
+          <p class="text-slate-600 m-0">176 SF NE roof (slim 3-seat sofa front + 6-seat dining back, snug 2'-10" pass) · Open house court · <strong>315 SF turf</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-slate-500 text-center">Note: Concept renders illustrate material feel &amp; atmosphere — use the <strong>3D Model</strong> and <strong>2D Plans</strong> tabs for exact 1:1 survey dimensions.</p>
+  </main>
+
+  <script>
+    const info = {
+      '9A': { src: './assets/render_9a.jpg', html: '<strong>★ Option 9A — Refined Split L-Wrap:</strong> 233 SF L-shaped cedar-soffit roof shelters BOTH the outdoor L-sofa (facing the house) and the 6-seat dining table (facing the garden). Open-sky wheeled grill + high prep table sit behind the roof flush with the ADU back wall, opening a crisp <strong>315 SF play turf lawn</strong>.' },
+      '9B': { src: './assets/render_9b.jpg', html: '<strong>Option 9B — Simple Single-Wing Roof + Oak-Shade Terrace:</strong> Cleanest, lowest-cost 147 SF rectangular dining roof + 3' rain eave over the house-facing ADU glass doors. Outdoor L-sofa sits open-sky in natural afternoon oak shade, maximizing the sunlit play turf to <strong>353 SF</strong>.' },
+      '9C': { src: './assets/render_9c.jpg', html: '<strong>Option 9C — Single NE Roof (Dining Back + Slim Couch Forward):</strong> Leaves a wide-open stone courtyard outside the house French doors and puts a slim 3-seat outdoor sofa + chair in front and 6-seat dining table in back under one 176 SF roof next to the open-sky grill (<strong>315 SF play turf</strong>).' },
+    };
+    function setR(k) {
+      document.querySelectorAll('.r-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === k ? 'true' : 'false'));
+      const sv = document.getElementById('single-view'), gv = document.getElementById('grid-view');
+      if (k === 'ALL') { sv.classList.add('hidden'); gv.classList.remove('hidden'); return; }
+      gv.classList.add('hidden'); sv.classList.remove('hidden');
+      document.getElementById('main-img').src = info[k].src;
+      document.getElementById('main-caption').innerHTML = info[k].html;
+      ['9A','9B','9C'].forEach(x => {
+        const el = document.getElementById('th-' + x);
+        el.className = x === k
+          ? 'rounded-lg overflow-hidden border-2 border-emerald-600 text-left bg-slate-50'
+          : 'rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85';
+      });
+    }
+    document.querySelectorAll('.r-btn').forEach(b => b.addEventListener('click', () => setR(b.dataset.r)));
+    setR('9A');
+  </script>
+</body>
+</html>

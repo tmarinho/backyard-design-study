@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Backyard Study — Exact-Scale Interactive 3D Backyard Model (iPhone &amp; iPad)</title>
+  <script src="./assets/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: var(--background, #0f172a);
+      color: var(--foreground, #0f172a);
+      user-select: none; -webkit-user-select: none;
+    }
+    .app-shell { display: flex; flex-direction: column; width: 100%; height: 100dvh; }
+    .topbar {
+      background: var(--card, #ffffff);
+      border-bottom: 1px solid var(--card-border, #e2e8f0);
+      z-index: 30;
+    }
+    .viewport-wrap {
+      position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden;
+      background: linear-gradient(180deg, #9ac7ec 0%, #d4e8f7 56%, #eef4f8 100%);
+      touch-action: none;
+    }
+    #scene-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    }
+    .pill-btn {
+      background: var(--sidebar, #f1f5f9);
+      color: var(--foreground, #0f172a);
+      border: 1px solid var(--border, #cbd5e1);
+      transition: all 120ms ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill-btn[aria-pressed="true"], .pill-btn.active {
+      background: var(--primary, #1d4ed8);
+      color: var(--primary-foreground, #ffffff);
+      border-color: var(--primary, #1d4ed8);
+    }
+    .pill-btn.measure-active {
+      background: #d97706; color: #ffffff; border-color: #b45309;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Compact iPhone + iPad Touch Header -->
+  <header class="topbar px-2.5 sm:px-3 py-1.5 sm:py-2 space-y-1.5 shrink-0">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0 overflow-x-auto no-scrollbar">
+        <nav class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+          <a href="./index.html" class="px-2 py-1 rounded-md text-[11px] sm:text-xs font-bold bg-slate-900 text-white no-underline">3D Model</a>
+          <a href="./renders.html" class="px-2 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-700 hover:bg-white no-underline">3D Renders</a>
+          <a href="./blueprints.html" class="px-2 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-700 hover:bg-white no-underline">2D Plans</a>
+        </nav>
+        <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 border border-emerald-600/30 whitespace-nowrap">
+          1:1 Scale · 7'×5' Bath
+        </span>
+      </div>
+      <!-- Option Switcher -->
+      <div class="flex gap-1 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" data-opt="9A" aria-pressed="true" class="opt-btn pill-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold">★ 9A</button>
+        <button type="button" data-opt="9B" aria-pressed="false" class="opt-btn pill-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold">9B</button>
+        <button type="button" data-opt="9C" aria-pressed="false" class="opt-btn pill-btn px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold">9C</button>
+      </div>
+    </div>
+
+    <!-- Scrollable Camera Views + Toggles -->
+    <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-0.5">
+      <button type="button" data-cam="photo" aria-pressed="true" class="cam-btn pill-btn px-2 py-1 rounded-md text-xs font-medium">Photo View</button>
+      <button type="button" data-cam="birds" aria-pressed="false" class="cam-btn pill-btn px-2 py-1 rounded-md text-xs font-medium">Bird's Eye</button>
+      <button type="button" data-cam="desk" aria-pressed="false" class="cam-btn pill-btn px-2 py-1 rounded-md text-xs font-medium">At Desk</button>
+      <button type="button" data-cam="dining" aria-pressed="false" class="cam-btn pill-btn px-2 py-1 rounded-md text-xs font-medium">Dining Doors</button>
+      <button type="button" data-cam="couch" aria-pressed="false" class="cam-btn pill-btn px-2 py-1 rounded-md text-xs font-medium">On Couch</button>
+      <button type="button" data-cam="plan" aria-pressed="false" class="cam-btn pill-btn px-2 py-1 rounded-md text-xs font-medium">Top Plan</button>
+      <span class="w-px h-4 bg-slate-300 mx-0.5 shrink-0"></span>
+      <button type="button" id="btn-cutaway" aria-pressed="false" class="pill-btn px-2 py-1 rounded-md text-xs font-medium">Cutaway</button>
+      <button type="button" id="btn-doors" aria-pressed="true" class="pill-btn px-2 py-1 rounded-md text-xs font-medium">Glass: Open</button>
+      <button type="button" id="btn-bed" aria-pressed="false" class="pill-btn px-2 py-1 rounded-md text-xs font-medium">Guest Bed</button>
+      <button type="button" id="btn-people" aria-pressed="true" class="pill-btn px-2 py-1 rounded-md text-xs font-medium">People</button>
+      <button type="button" id="btn-dims" aria-pressed="true" class="pill-btn px-2 py-1 rounded-md text-xs font-medium">Dims</button>
+      <button type="button" id="btn-trees" aria-pressed="true" class="pill-btn px-2 py-1 rounded-md text-xs font-medium">Trees</button>
+      <button type="button" id="btn-measure" aria-pressed="false" class="pill-btn px-2 py-1 rounded-md text-xs font-semibold">📏 Measure</button>
+    </div>
+  </header>
+
+  <!-- Pure 2D-Canvas 3D Viewport (Works on iPhone, iPad & Desktop — Zero WebGL Needed!) -->
+  <div id="viewport" class="viewport-wrap">
+    <canvas id="scene-canvas"></canvas>
+
+    <!-- Bottom-Left Live Spec Summary Card (Auto-collapsed on narrow iPhone) -->
+    <div id="spec-card" class="glass-panel rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 shadow-lg absolute bottom-2.5 left-2.5 max-w-[290px] sm:max-w-[330px] text-xs space-y-1 pointer-events-auto">
+      <div class="flex items-center justify-between gap-2">
+        <strong id="spec-title" class="text-[11px] sm:text-[12px] text-slate-900">★ 9A: Split L-Wrap</strong>
+        <button type="button" id="btn-collapse-spec" class="text-[11px] font-semibold text-blue-700 px-1.5 py-0.5 rounded hover:bg-blue-50">Hide</button>
+      </div>
+      <div id="spec-body" class="space-y-1 text-[11px] leading-snug text-slate-700">
+        <div id="spec-lines"></div>
+        <div class="flex items-center gap-2 pt-1 border-t border-slate-200">
+          <span class="font-semibold text-slate-700 whitespace-nowrap">Sun:</span>
+          <input id="sun-slider" type="range" min="9" max="18" step="0.25" value="15.5" class="w-full accent-amber-600" />
+          <span id="sun-label" class="font-mono text-[11px] font-semibold text-slate-800 whitespace-nowrap w-14 text-right">3:30 PM</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top-Right Tape Measure Banner -->
+    <div id="measure-banner" class="glass-panel rounded-xl px-2.5 py-1.5 shadow-md absolute top-2.5 right-2.5 text-xs max-w-[250px] hidden">
+      <div class="font-bold text-amber-800 flex items-center justify-between gap-2">
+        <span>📏 Tape Measure</span>
+        <button type="button" id="btn-clear-measure" class="text-[11px] underline text-slate-700">Clear</button>
+      </div>
+      <div id="measure-text" class="text-[11px] text-slate-700 mt-0.5">Tap point A on ground, then point B.</div>
+    </div>
+
+    <!-- Bottom-Right Zoom & Reset Controls -->
+    <div class="absolute bottom-2.5 right-2.5 flex flex-col gap-1.5">
+      <button type="button" id="btn-zoom-in" class="glass-panel w-9 h-9 rounded-lg text-base font-bold flex items-center justify-center shadow">+</button>
+      <button type="button" id="btn-zoom-out" class="glass-panel w-9 h-9 rounded-lg text-base font-bold flex items-center justify-center shadow">−</button>
+      <button type="button" id="btn-reset" class="glass-panel w-9 h-9 rounded-lg text-[11px] font-bold flex items-center justify-center shadow" title="Reset View">⟲</button>
+    </div>
+
+    <!-- Subtle Gestures Hint (Desktop/iPad) -->
+    <div class="glass-panel rounded-lg px-2.5 py-1 text-[11px] text-slate-600 absolute top-2.5 left-2.5 pointer-events-none hidden sm:block">
+      Drag: Orbit · Pinch/Scroll: Zoom · 2-Finger Drag: Pan
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. 3D MATH & PROJECTION (1 unit = 1.00 ft, Y-up)
+  // Survey mapping:
+  //   World X = Survey X (0..50', SW -> NE)
+  //   World Z = Survey Y (72..131', NW house -> SE rear fence at 131')
+  //   World Y = Elevation above backyard patio (0.0' = permeable paver grade)
+  // =========================================================================
+  const V3 = {
+    sub: (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]],
+    add: (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]],
+    scale: (a, s) => [a[0]*s, a[1]*s, a[2]*s],
+    dot: (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2],
+    cross: (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]],
+    len: (a) => Math.hypot(a[0], a[1], a[2]),
+    norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0]/l, a[1]/l, a[2]/l]; },
+  };
+
+  function fmtFeetInches(ft) {
+    const totalIn = Math.round(ft * 12);
+    const f = Math.floor(totalIn / 12);
+    const i = totalIn % 12;
+    return i === 0 ? `${f}'-0"` : `${f}'-${i}"`;
+  }
+
+  function hexToRgb(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  // =========================================================================
+  // 2. PURE HTML5 2D-CANVAS 3D ARCHITECTURAL ENGINE (ZERO WEBGL!)
+  // =========================================================================
+  const canvas = document.getElementById('scene-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Face / Line primitive stores split by architectural layer for rock-solid occlusion:
+  //   layer 0: ground planes, pavers, turf, beds (always beneath everything)
+  //   layer 1: ground lines (paver grid, setback dashes)
+  //   layer 2: all 3D architectural geometry (auto-subdivided <=4.5' for artifact-free painter sort!)
+  class Scene3D {
+    constructor() {
+      this.groundFaces = [];
+      this.groundLines = [];
+      this.faces = []; // { pts:[[x,y,z]...], norm:[nx,ny,nz], rgb:[r,g,b], alpha, stroke, strokeAlpha, twoSided, bias }
+      this.lines = []; // { a, b, color, width, dash }
+    }
+
+    addPoly(pts, hex, opts = {}) {
+      const a = pts[0], b = pts[1], c = pts[2];
+      const norm = opts.norm || V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
+      const item = {
+        pts,
+        norm,
+        rgb: hexToRgb(hex),
+        alpha: opts.alpha ?? 1.0,
+        stroke: opts.stroke ?? null,
+        strokeAlpha: opts.strokeAlpha ?? 0.30,
+        twoSided: Boolean(opts.twoSided),
+        bias: opts.bias ?? 0,
+      };
+      if (opts.ground) this.groundFaces.push(item);
+      else this.faces.push(item);
+    }
+
+    // Subdivides large quads into <= maxStep ft tiles so Painter's sort is crisp from every angle!
+    addSubdivQuad(p0, p1, p2, p3, hex, opts = {}) {
+      const maxStep = opts.maxStep ?? 4.2;
+      const lenU = Math.max(V3.len(V3.sub(p1, p0)), V3.len(V3.sub(p2, p3)));
+      const lenV = Math.max(V3.len(V3.sub(p3, p0)), V3.len(V3.sub(p2, p1)));
+      const nu = opts.ground ? 1 : Math.max(1, Math.min(8, Math.ceil(lenU / maxStep)));
+      const nv = opts.ground ? 1 : Math.max(1, Math.min(8, Math.ceil(lenV / maxStep)));
+      const norm = V3.norm(V3.cross(V3.sub(p1, p0), V3.sub(p2, p0)));
+      const lerp3 = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+      const bilerp = (u, v) => lerp3(lerp3(p0, p1, u), lerp3(p3, p2, u), v);
+
+      for (let i = 0; i < nu; i++) {
+        const u0 = i / nu, u1 = (i + 1) / nu;
+        for (let j = 0; j < nv; j++) {
+          const v0 = j / nv, v1 = (j + 1) / nv;
+          const q = [bilerp(u0, v0), bilerp(u1, v0), bilerp(u1, v1), bilerp(u0, v1)];
+          // Only stroke outer box edges via addLine to keep subdivided surfaces super clean!
+          this.addPoly(q, hex, { ...opts, norm, stroke: (nu === 1 && nv === 1) ? opts.stroke : null });
+        }
+      }
+    }
+
+    addLine(a, b, color = '#334155', width = 1.1, dash = null, ground = false) {
+      const obj = { a, b, color, width, dash };
+      if (ground) this.groundLines.push(obj);
+      else this.lines.push(obj);
+    }
+
+    addBox(x1, y1, z1, x2, y2, z2, hex, opts = {}) {
+      const topHex = opts.topHex || hex;
+      const botHex = opts.botHex || hex;
+      const p000=[x1,y1,z1], p100=[x2,y1,z1], p110=[x2,y2,z1], p010=[x1,y2,z1];
+      const p001=[x1,y1,z2], p101=[x2,y1,z2], p111=[x2,y2,z2], p011=[x1,y2,z2];
+      const faceOpts = {
+        alpha: opts.alpha ?? 1.0,
+        ground: opts.ground ?? false,
+        twoSided: (opts.alpha ?? 1.0) < 0.99,
+        maxStep: opts.maxStep ?? 4.2,
+        bias: opts.bias ?? 0,
+        stroke: opts.edges === false ? null : (opts.edgeHex || '#334155'),
+        strokeAlpha: opts.edgeAlpha ?? 0.25,
+      };
+      // +Y top
+      this.addSubdivQuad(p011, p111, p110, p010, topHex, faceOpts);
+      if (!opts.ground) {
+        if (!opts.skipBottom) this.addSubdivQuad(p000, p100, p101, p001, botHex, faceOpts);
+        this.addSubdivQuad(p001, p101, p111, p011, hex, faceOpts);
+        this.addSubdivQuad(p100, p000, p010, p110, hex, faceOpts);
+        this.addSubdivQuad(p101, p100, p110, p111, hex, faceOpts);
+        this.addSubdivQuad(p000, p001, p011, p010, hex, faceOpts);
+      }
+      if (opts.edges !== false && !opts.ground && opts.outlineEdges) {
+        const ec = opts.edgeHex || 'rgba(51,65,85,0.45)';
+        const pairs = [
+          [p000,p100],[p100,p101],[p101,p001],[p001,p000],
+          [p010,p110],[p110,p111],[p111,p011],[p011,p010],
+          [p000,p010],[p100,p110],[p101,p111],[p001,p011],
+        ];
+        for (const [u, v] of pairs) this.addLine(u, v, ec, opts.edgeWidth || 1.0);
+      }
+    }
+
+    addCylinder(cx, y1, cz, r1, r2, y2, segs, hex, alpha = 1.0) {
+      for (let i = 0; i < segs; i++) {
+        const t0 = (i / segs) * Math.PI * 2;
+        const t1 = ((i + 1) / segs) * Math.PI * 2;
+        const c0 = Math.cos(t0), s0 = Math.sin(t0);
+        const c1 = Math.cos(t1), s1 = Math.sin(t1);
+        const b0 = [cx + c0*r1, y1, cz + s0*r1];
+        const b1 = [cx + c1*r1, y1, cz + s1*r1];
+        const u0 = [cx + c0*r2, y2, cz + s0*r2];
+        const u1 = [cx + c1*r2, y2, cz + s1*r2];
+        this.addPoly([b0, b1, u1, u0], hex, { alpha, twoSided: alpha < 0.99 });
+        if (r2 > 0.05) this.addPoly([[cx, y2, cz], u1, u0], hex, { alpha });
+      }
+    }
+
+    addSphere(cx, cy, cz, rx, ry, rz, hex, alpha = 1.0) {
+      const latN = 5, lonN = 8;
+      for (let i = 0; i < latN; i++) {
+        const a0 = -Math.PI/2 + (i/latN)*Math.PI;
+        const a1 = -Math.PI/2 + ((i+1)/latN)*Math.PI;
+        for (let j = 0; j < lonN; j++) {
+          const b0 = (j/lonN)*Math.PI*2;
+          const b1 = ((j+1)/lonN)*Math.PI*2;
+          const pt = (la, lo) => [
+            cx + Math.cos(la)*Math.cos(lo)*rx,
+            cy + Math.sin(la)*ry,
+            cz + Math.cos(la)*Math.sin(lo)*rz,
+          ];
+          this.addPoly([pt(a0,b0), pt(a0,b1), pt(a1,b1), pt(a1,b0)], hex, { alpha, twoSided: alpha < 0.99 });
+        }
+      }
+    }
+
+    addPerson(cx, y0, cz, shirtHex = '#2563eb') {
+      // 5'-10" architectural scale figure
+      this.addCylinder(cx - 0.16, y0, cz, 0.14, 0.13, y0 + 2.8, 6, '#334155');
+      this.addCylinder(cx + 0.16, y0, cz, 0.14, 0.13, y0 + 2.8, 6, '#334155');
+      this.addCylinder(cx, y0 + 2.75, cz, 0.34, 0.42, y0 + 4.95, 8, shirtHex);
+      this.addSphere(cx, y0 + 5.45, cz, 0.33, 0.37, 0.33, '#e7c1a5');
+    }
+
+    addSeatedPerson(cx, y0, cz, shirtHex = '#0f766e') {
+      this.addCylinder(cx, y0 + 1.5, cz, 0.34, 0.40, y0 + 3.6, 8, shirtHex);
+      this.addSphere(cx, y0 + 4.05, cz, 0.31, 0.35, 0.31, '#e7c1a5');
+    }
+  }
+
+  // =========================================================================
+  // 3. STATE & EXACT-SCALE BACKYARD SCENE BUILDER
+  // =========================================================================
+  const state = {
+    option: '9A',
+    cutaway: false,
+    doorsOpen: true,
+    guestBed: false,
+    showPeople: true,
+    showDims: true,
+    showTrees: true,
+    sunHour: 15.5,
+    measureMode: false,
+    measurePts: [],
+  };
+
+  let scene = new Scene3D();
+  let dimAnnotations = [];
+  let zoneLabels = [];
+
+  function drawCurvedSteps(sc, cx, zWall) {
+    for (let s = 0; s < 2; s++) {
+      const y1 = s === 0 ? 0.0 : 0.65;
+      const y2 = s === 0 ? 0.65 : 1.30;
+      const rx = s === 0 ? 4.3 : 3.5;
+      const rz = s === 0 ? 2.8 : 1.85;
+      const segs = 10;
+      for (let i = 0; i < segs; i++) {
+        const a0 = (i / segs) * Math.PI;
+        const a1 = ((i + 1) / segs) * Math.PI;
+        const x0 = cx + Math.cos(a0) * rx, z0 = zWall + Math.sin(a0) * rz;
+        const x1 = cx + Math.cos(a1) * rx, z1 = zWall + Math.sin(a1) * rz;
+        sc.addPoly([[x0, y1, z0], [x1, y1, z1], [x1, y2, z1], [x0, y2, z0]], '#808d96', { stroke: '#475569', strokeAlpha: 0.35 });
+        sc.addPoly([[cx, y2, zWall], [x0, y2, z0], [x1, y2, z1]], '#9aa6ae');
+      }
+    }
+  }
+
+  function drawDiningSet3D(sc, cx, cz, horiz) {
+    const tw = horiz ? 7.0 : 3.5;
+    const td = horiz ? 3.5 : 7.0;
+    const x1 = cx - tw/2, x2 = cx + tw/2, z1 = cz - td/2, z2 = cz + td/2;
+    sc.addBox(x1, 2.38, z1, x2, 2.55, z2, '#b98350', { topHex: '#c89562', edgeHex: '#6b4423', maxStep: 3.5 });
+    for (const lx of [x1 + 0.25, x2 - 0.45]) {
+      for (const lz of [z1 + 0.25, z2 - 0.45]) {
+        sc.addBox(lx, 0.02, lz, lx + 0.20, 2.38, lz + 0.20, '#8d5b2e', { edges: false });
+      }
+    }
+    const offsets = [-2.2, 0.0, 2.2];
+    const drawChair = (chx, chz, backDirX, backDirZ) => {
+      const cw = 1.55;
+      sc.addBox(chx - cw/2, 1.38, chz - cw/2, chx + cw/2, 1.55, chz + cw/2, '#d6b48a', { edgeHex: '#7c5530', edgeAlpha: 0.35 });
+      sc.addBox(chx - cw/2 + 0.1, 0.02, chz - cw/2 + 0.1, chx - cw/2 + 0.24, 1.38, chz - cw/2 + 0.24, '#8d5b2e', { edges: false });
+      sc.addBox(chx + cw/2 - 0.24, 0.02, chz + cw/2 - 0.24, chx + cw/2 - 0.1, 1.38, chz + cw/2 - 0.1, '#8d5b2e', { edges: false });
+      const bx1 = backDirX !== 0 ? chx + backDirX*(cw/2 - 0.14) - 0.10 : chx - cw/2;
+      const bx2 = backDirX !== 0 ? chx + backDirX*(cw/2 - 0.14) + 0.10 : chx + cw/2;
+      const bz1 = backDirZ !== 0 ? chz + backDirZ*(cw/2 - 0.14) - 0.10 : chz - cw/2;
+      const bz2 = backDirZ !== 0 ? chz + backDirZ*(cw/2 - 0.14) + 0.10 : chz + cw/2;
+      sc.addBox(bx1, 1.55, bz1, bx2, 2.75, bz2, '#a77242', { edgeHex: '#6b4423' });
+    };
+    for (const off of offsets) {
+      if (horiz) {
+        drawChair(cx + off, z1 - 0.85, 0, -1);
+        drawChair(cx + off, z2 + 0.85, 0,  1);
+      } else {
+        drawChair(x1 - 0.85, cz + off, -1, 0);
+        drawChair(x2 + 0.85, cz + off,  1, 0);
+      }
+    }
+  }
+
+  function drawLSofa3D(sc, x1, z1, x2, z2) {
+    const d = 2.65;
+    sc.addBox(x1, 0.15, z1, x1 + d, 0.95, z2, '#a77242', { maxStep: 3.5 });
+    sc.addBox(x1 + d, 0.15, z2 - d, x2, 0.95, z2, '#a77242', { maxStep: 3.5 });
+    sc.addBox(x1 + 0.12, 0.95, z1 + 0.08, x1 + d - 0.08, 1.48, z2 - 0.08, '#efe9dd', { edgeHex: '#94a3b8', maxStep: 3.5 });
+    sc.addBox(x1 + d - 0.08, 0.95, z2 - d + 0.08, x2 - 0.08, 1.48, z2 - 0.08, '#efe9dd', { edgeHex: '#94a3b8', maxStep: 3.5 });
+    sc.addBox(x1, 0.95, z1, x1 + 0.55, 2.72, z2, '#dfd6c5', { edgeHex: '#64748b', maxStep: 3.5 });
+    sc.addBox(x1, 0.95, z2 - 0.55, x2, 2.72, z2, '#dfd6c5', { edgeHex: '#64748b', maxStep: 3.5 });
+    const cx = (x1 + d + x2) / 2, cz = (z1 + z2 - d) / 2;
+    sc.addBox(cx - 1.6, 1.12, cz - 1.05, cx + 1.6, 1.32, cz + 1.05, '#b98350', { topHex: '#c89562' });
+    sc.addBox(cx - 1.4, 0.02, cz - 0.85, cx - 1.2, 1.12, cz - 0.65, '#8d5b2e', { edges: false });
+    sc.addBox(cx + 1.2, 0.02, cz + 0.65, cx + 1.4, 1.12, cz + 0.85, '#8d5b2e', { edges: false });
+  }
+
+  function drawWheeledGrillAndHighTable3D(sc, gx1, gz1, tx1, tz1, gasStubX) {
+    const gx2 = gx1 + 4.4, gz2 = gz1 + 2.3;
+    for (const cx of [gx1 + 0.25, gx2 - 0.25]) {
+      for (const cz of [gz1 + 0.25, gz2 - 0.25]) {
+        sc.addCylinder(cx, 0.02, cz, 0.16, 0.16, 0.34, 6, '#1e293b');
+      }
+    }
+    sc.addBox(gx1 + 0.6, 0.34, gz1 + 0.1, gx2 - 0.6, 3.0, gz2 - 0.1, '#94a3b8', { topHex: '#cbd5e1', edgeHex: '#334155' });
+    sc.addBox(gx1, 2.85, gz1 + 0.15, gx1 + 0.65, 3.02, gz2 - 0.15, '#cbd5e1');
+    sc.addBox(gx2 - 0.65, 2.85, gz1 + 0.15, gx2, 3.02, gz2 - 0.15, '#cbd5e1');
+    sc.addBox(gx1 + 0.72, 3.0, gz1 + 0.22, gx2 - 0.72, 3.92, gz2 - 0.18, '#b8c4cf', { topHex: '#e2e8f0', edgeHex: '#334155' });
+
+    const tx2 = tx1 + 4.0, tz2 = tz1 + 2.2;
+    sc.addBox(tx1, 3.32, tz1, tx2, 3.52, tz2, '#a77242', { topHex: '#c69363', edgeHex: '#5c3a1e' });
+    for (const lx of [tx1 + 0.12, tx2 - 0.28]) {
+      for (const lz of [tz1 + 0.12, tz2 - 0.28]) {
+        sc.addBox(lx, 0.02, lz, lx + 0.16, 3.32, lz + 0.16, '#27313d', { edges: false });
+      }
+    }
+    for (const sx of [tx1 + 1.15, tx2 - 1.15]) {
+      sc.addCylinder(sx, 0.02, tz1 - 0.72, 0.10, 0.10, 2.45, 6, '#27313d');
+      sc.addCylinder(sx, 2.42, tz1 - 0.72, 0.56, 0.56, 2.58, 8, '#d6b48a');
+    }
+    sc.addBox(gasStubX, 1.2, 125.0, gasStubX + 0.18, 1.9, 125.7, '#ea580c', { edgeHex: '#7c2d12' });
+  }
+
+  function drawFoldingGlassWall(sc, axis, fixedCoord, s1, s2, yBot, yTop, isOpen) {
+    const frameHex = '#27303c', glassHex = '#8ecae6', thick = 0.22;
+    if (axis === 'z') {
+      sc.addBox(s1, yTop - 0.22, fixedCoord - thick/2, s2, yTop, fixedCoord + thick/2, frameHex);
+      sc.addBox(s1, yBot, fixedCoord - thick/2, s2, yBot + 0.14, fixedCoord + thick/2, frameHex);
+      if (isOpen) {
+        sc.addBox(s1 + 0.08, yBot + 0.14, fixedCoord - 0.85, s1 + 1.15, yTop - 0.22, fixedCoord + 0.35, frameHex);
+        sc.addBox(s1 + 0.20, yBot + 0.3, fixedCoord - 0.75, s1 + 1.05, yTop - 0.35, fixedCoord + 0.25, glassHex, { alpha: 0.42, edges: false });
+      } else {
+        const n = 4, pw = (s2 - s1) / n;
+        for (let i = 0; i < n; i++) {
+          const px1 = s1 + i*pw, px2 = px1 + pw;
+          sc.addBox(px1, yBot + 0.14, fixedCoord - 0.12, px1 + 0.16, yTop - 0.22, fixedCoord + 0.12, frameHex, { edges: false });
+          sc.addBox(px1 + 0.16, yBot + 0.22, fixedCoord - 0.04, px2 - 0.12, yTop - 0.26, fixedCoord + 0.04, glassHex, { alpha: 0.34, edges: false });
+        }
+        sc.addBox(s2 - 0.16, yBot + 0.14, fixedCoord - 0.12, s2, yTop - 0.22, fixedCoord + 0.12, frameHex, { edges: false });
+      }
+    } else {
+      sc.addBox(fixedCoord - thick/2, yTop - 0.22, s1, fixedCoord + thick/2, yTop, s2, frameHex);
+      sc.addBox(fixedCoord - thick/2, yBot, s1, fixedCoord + thick/2, yBot + 0.14, s2, frameHex);
+      if (isOpen) {
+        sc.addBox(fixedCoord - 0.35, yBot + 0.14, s2 - 1.15, fixedCoord + 0.85, yTop - 0.22, s2 - 0.08, frameHex);
+        sc.addBox(fixedCoord - 0.25, yBot + 0.3, s2 - 1.05, fixedCoord + 0.75, yTop - 0.35, s2 - 0.20, glassHex, { alpha: 0.42, edges: false });
+      } else {
+        const n = 4, pw = (s2 - s1) / n;
+        for (let i = 0; i < n; i++) {
+          const pz1 = s1 + i*pw, pz2 = pz1 + pw;
+          sc.addBox(fixedCoord - 0.12, yBot + 0.14, pz1, fixedCoord + 0.12, yTop - 0.22, pz1 + 0.16, frameHex, { edges: false });
+          sc.addBox(fixedCoord - 0.04, yBot + 0.22, pz1 + 0.16, fixedCoord + 0.04, yTop - 0.26, pz2 - 0.12, glassHex, { alpha: 0.34, edges: false });
+        }
+        sc.addBox(fixedCoord - 0.12, yBot + 0.14, s2 - 0.16, fixedCoord + 0.12, yTop - 0.22, s2, frameHex, { edges: false });
+      }
+    }
+  }
+
+  function buildScene() {
+    const sc = new Scene3D();
+    dimAnnotations = [];
+    zoneLabels = [];
+    const opt = state.option;
+    const is9A = opt === '9A', is9B = opt === '9B', is9C = opt === '9C';
+
+    // A. GROUND LAYER (Layer 0 & 1 — always drawn cleanly beneath structures)
+    sc.addBox(-18, -0.05, 62, 66, 0.0, 146, '#d9dfd6', { ground: true, edges: false });
+    sc.addBox(0, -0.02, 76, 50, 0.01, 131, '#d9dee2', { ground: true, edges: false });
+    for (let x = 4; x < 50; x += 4) sc.addLine([x, 0.02, 97.7], [x, 0.02, 127.4], 'rgba(148,163,184,0.38)', 0.9, null, true);
+    for (let z = 100; z < 128; z += 4) sc.addLine([3.6, 0.02, z], [46.8, 0.02, z], 'rgba(148,163,184,0.38)', 0.9, null, true);
+
+    // Mulch beds (ground layer)
+    sc.addBox(0.0, 0.0, 127.4, 50.0, 0.04, 131.0, '#6e5846', { ground: true, edges: false });
+    sc.addBox(46.8, 0.0, 97.7, 50.0, 0.04, 127.4, '#6e5846', { ground: true, edges: false });
+    sc.addBox(0.0, 0.0, 97.7, 3.6, 0.04, 127.4, '#6e5846', { ground: true, edges: false });
+
+    // Play Turf (ground layer — crisp flush pad!)
+    if (is9B) {
+      sc.addBox(30.8, 0.0, 103.0, 46.5, 0.05, 125.5, '#5cb261', { ground: true, stroke: '#2f6f36', strokeAlpha: 0.85 });
+    } else {
+      sc.addBox(31.8, 0.0, 103.5, 46.5, 0.05, 125.0, '#5cb261', { ground: true, stroke: '#2f6f36', strokeAlpha: 0.85 });
+    }
+
+    // Atherton Setback Guides (ground layer lines)
+    if (state.showDims) {
+      const gy = 0.06;
+      sc.addLine([10, gy, 105.7], [40, gy, 105.7], '#15803d', 1.6, [6, 4], true);
+      sc.addLine([40, gy, 105.7], [40, gy, 121.0], '#15803d', 1.6, [6, 4], true);
+      sc.addLine([40, gy, 121.0], [10, gy, 121.0], '#15803d', 1.6, [6, 4], true);
+      sc.addLine([10, gy, 121.0], [10, gy, 105.7], '#15803d', 1.6, [6, 4], true);
+      sc.addLine([4, gy, 105.7], [4, gy, 127.0], '#7e22ce', 1.6, [6, 4], true);
+      sc.addLine([4, gy, 127.0], [46, gy, 127.0], '#7e22ce', 1.6, [6, 4], true);
+      sc.addLine([46, gy, 127.0], [46, gy, 105.7], '#7e22ce', 1.6, [6, 4], true);
+    }
+
+    // B. PROPERTY FENCES (6'-6" tall, cleanly segmented)
+    const fh = 6.5;
+    sc.addBox(-0.25, 0, 76, 0.0, fh, 131.2, '#7d6b5d', { maxStep: 5.5, edgeHex: '#4a3d33' });
+    sc.addBox(50.0, 0, 76, 50.25, fh, 131.2, '#7d6b5d', { maxStep: 5.5, edgeHex: '#4a3d33' });
+    sc.addBox(-0.25, 0, 131.0, 50.25, fh, 131.25, '#736153', { maxStep: 5.5, edgeHex: '#4a3d33' });
+
+    // C. EXISTING MAIN HOUSE (Exact Survey: X=12.00..39.53, Z=74..97.70)
+    sc.addBox(12.00, 0.0, 74.0, 39.53, 8.20, 97.70, '#f3f1eb', { maxStep: 5.0, edgeHex: '#64748b' });
+    sc.addBox(11.0, 0.0, 79.07, 12.0, 13.5, 84.32, '#e6e3da', { edgeHex: '#64748b' });
+    sc.addBox(10.5, 8.15, 74.0, 41.0, 8.55, 99.70, '#f8fafc', { topHex: '#94a3b8', maxStep: 6.0, edgeHex: '#475569' });
+    sc.addSubdivQuad([10.5, 8.62, 99.7], [41.0, 8.62, 99.7], [38.5, 14.3, 85.8], [13.0, 14.3, 85.8], '#6b7280', { maxStep: 5.5, bias: -2.0 });
+    sc.addSubdivQuad([41.0, 8.62, 99.7], [41.0, 8.62, 74.0], [38.5, 14.3, 74.0], [38.5, 14.3, 85.8], '#575e6b', { maxStep: 5.5, bias: -2.0 });
+    sc.addSubdivQuad([10.5, 8.62, 74.0], [10.5, 8.62, 99.7], [13.0, 14.3, 85.8], [13.0, 14.3, 74.0], '#575e6b', { maxStep: 5.5, bias: -2.0 });
+    sc.addSubdivQuad([13.0, 14.3, 74.0], [38.5, 14.3, 74.0], [38.5, 14.3, 85.8], [13.0, 14.3, 85.8], '#6b7280', { maxStep: 5.5, bias: -2.0 });
+
+    for (const [dx1, dx2, lbl] of [[14.21, 20.21, 'DINING DOORS'], [26.98, 32.98, 'KITCHEN DOORS']]) {
+      sc.addBox(dx1, 1.30, 97.62, dx2, 7.95, 97.86, '#ffffff', { edgeHex: '#475569' });
+      sc.addBox(dx1 + 0.35, 1.85, 97.82, (dx1+dx2)/2 - 0.15, 7.60, 97.92, '#7db2d4', { alpha: 0.72, edges: false });
+      sc.addBox((dx1+dx2)/2 + 0.15, 1.85, 97.82, dx2 - 0.35, 7.60, 97.92, '#7db2d4', { alpha: 0.72, edges: false });
+      sc.addBox(dx1 - 0.85, 5.7, 97.70, dx1 - 0.45, 6.65, 98.15, '#f59e0b', { edgeHex: '#451a03' });
+      sc.addBox(dx2 + 0.45, 5.7, 97.70, dx2 + 0.85, 6.65, 98.15, '#f59e0b', { edgeHex: '#451a03' });
+      drawCurvedSteps(sc, (dx1 + dx2) / 2, 97.70);
+      zoneLabels.push({ pos: [(dx1 + dx2) / 2, 8.85, 98.0], text: lbl, bg: 'rgba(15,23,42,0.78)', fg: '#fff' });
+    }
+    sc.addBox(11.90, 4.4, 87.03, 12.06, 7.6, 94.59, '#7db2d4', { alpha: 0.75, edgeHex: '#334155' });
+
+    // D. TREES & SHRUBS
+    if (state.showTrees) {
+      sc.addCylinder(-7.0, 0, 65.0, 1.9, 1.5, 13.5, 8, '#5c4b3d');
+      sc.addSphere(-4.0, 18.5, 74.0, 15.0, 7.0, 14.0, '#365836', 0.86);
+      sc.addSphere(6.0, 16.2, 84.0, 10.5, 5.0, 9.5, '#3f673f', 0.80);
+      for (const [rx, rz, rh] of [[-7.0, 124.0, 42.0], [-4.0, 133.0, 36.0], [10.0, 136.0, 32.0]]) {
+        sc.addCylinder(rx, 0, rz, 1.3, 0.5, rh * 0.45, 7, '#5a3d2b');
+        sc.addCylinder(rx, rh * 0.25, rz, 6.8, 0.3, rh, 8, '#274d2e');
+        sc.addCylinder(rx, rh * 0.50, rz, 4.8, 0.2, rh + 4.5, 8, '#2f5c37');
+      }
+      const shrubs = [
+        [34.5, 129.2, 1.9, 4.5], [40.5, 129.2, 2.1, 5.0], [46.0, 128.8, 2.0, 4.7],
+        [48.3, 121.0, 1.7, 4.6], [48.3, 113.0, 1.8, 4.8], [48.3, 104.5, 1.7, 4.3],
+        [1.9, 104.0, 1.5, 3.8],
+      ];
+      for (const [sx, sz, sr, sh] of shrubs) {
+        sc.addSphere(sx, sh * 0.52, sz, sr, sh * 0.48, sr, '#3d6b43', 0.96);
+      }
+    }
+
+    // E. MINI-ADU (WITH ROTATED 7'x5' BATH + ENLARGED STUDIO DESK!)
+    const aduX1 = 4.0, aduX2 = is9A ? 20.0 : 19.0;
+    const aduZ1 = is9A ? 113.0 : 111.0, aduZ2 = 127.0;
+    const flY = 0.45, wallTop = 9.45, roofTop = 10.45, wt = 0.5;
+
+    // Warm oak interior floor deck (put on ground layer so interior furniture always sorts cleanly above it!)
+    sc.addBox(aduX1, 0.0, aduZ1, aduX2, flY, aduZ2, '#d9c3a3', { ground: true, stroke: '#475569', strokeAlpha: 0.6 });
+    // Thin raised step rim around ADU floor
+    sc.addBox(aduX1, 0.0, aduZ1, aduX2, flY, aduZ1 + 0.15, '#64748b', { edges: false });
+    sc.addBox(aduX2 - 0.15, 0.0, aduZ1, aduX2, flY, aduZ2, '#64748b', { edges: false });
+
+    // Exterior solid walls
+    sc.addBox(aduX1, flY, aduZ1, aduX1 + wt, wallTop, aduZ2, '#f4f1ea', { maxStep: 4.0 });
+    sc.addBox(aduX1, flY, aduZ2 - wt, aduX2, wallTop, aduZ2, '#f4f1ea', { maxStep: 4.0 });
+    const nwGlassX1 = is9A ? 9.6 : 8.0;
+    const neGlassZ1 = is9C ? 112.4 : (aduZ1 + 0.4);
+    const neGlassZ2 = 123.2;
+    sc.addBox(aduX1, flY, aduZ1, nwGlassX1, wallTop, aduZ1 + wt, '#f4f1ea', { maxStep: 4.0 });
+    sc.addBox(aduX2 - wt, flY, neGlassZ2, aduX2, wallTop, aduZ2, '#b27441', { edgeHex: '#5c3a1e' });
+    if (is9C) sc.addBox(aduX2 - wt, flY, aduZ1, aduX2, wallTop, neGlassZ1, '#b27441', { edgeHex: '#5c3a1e' });
+    sc.addBox(aduX2 - 0.35, flY, aduZ1, aduX2, wallTop, aduZ1 + 0.35, '#27303c');
+    sc.addBox(nwGlassX1, 8.45, aduZ1, aduX2, wallTop, aduZ1 + wt, '#f4f1ea', { maxStep: 4.0 });
+    sc.addBox(aduX2 - wt, 8.45, aduZ1, aduX2, wallTop, neGlassZ2, '#f4f1ea', { maxStep: 4.0 });
+
+    drawFoldingGlassWall(sc, 'z', aduZ1 + 0.25, nwGlassX1, aduX2 - 0.35, flY, 8.45, state.doorsOpen);
+    drawFoldingGlassWall(sc, 'x', aduX2 - 0.25, neGlassZ1, neGlassZ2, flY, 8.45, state.doorsOpen);
+
+    // Rotated 7'-0" x 5'-0" Bath (X=4.5..11.5, Z=121.5..126.5)
+    const bathX1 = 4.5, bathX2 = 11.5, bathZ1 = 121.5, bathZ2 = 126.5;
+    const partH = state.cutaway ? 5.6 : (wallTop - 0.05);
+    sc.addBox(bathX1, flY, bathZ1, bathX2, flY + 0.05, bathZ2, '#e2e8f0', { ground: true, edges: false });
+    sc.addBox(bathX1, flY, bathZ1, 8.75, partH, bathZ1 + 0.35, '#ffffff', { edgeHex: '#94a3b8' });
+    sc.addBox(bathX2 - 0.35, flY, bathZ1, bathX2, partH, bathZ2, '#ffffff', { edgeHex: '#94a3b8' });
+    sc.addBox(7.45, flY, 123.2, 7.55, flY + 6.3, 126.5, '#93c5fd', { alpha: 0.32, edges: false });
+    sc.addBox(8.2, flY + 0.05, 125.6, 9.3, flY + 2.55, 126.35, '#f8fafc', { edgeHex: '#94a3b8' });
+    sc.addCylinder(8.75, flY + 0.05, 125.0, 0.52, 0.55, flY + 1.4, 8, '#f8fafc');
+    sc.addBox(9.6, flY + 0.05, 124.7, 11.12, flY + 2.85, 126.4, '#c7a47e', { topHex: '#f8fafc', edgeHex: '#64748b' });
+
+    // Shared Wet-Wall Kitchen (15.8 SF)
+    const kitX2 = is9A ? 18.2 : 17.8;
+    sc.addBox(11.5, flY, 124.1, kitX2, flY + 3.0, 126.5, '#e7e5e4', { topHex: '#f8fafc', edgeHex: '#64748b', maxStep: 3.5 });
+    sc.addBox(12.2, flY + 2.98, 124.5, 13.8, flY + 3.04, 125.9, '#94a3b8', { edges: false });
+    sc.addBox(14.8, flY + 2.98, 124.6, 16.5, flY + 3.04, 125.8, '#1e293b', { edges: false });
+
+    // Enlarged Studio/WFH Desk facing straight EAST!
+    const deskZ1 = is9A ? 113.8 : 112.0;
+    const deskZ2 = is9A ? 121.2 : 120.0;
+    const deskMidZ = (deskZ1 + deskZ2) / 2;
+    sc.addBox(6.8, flY + 2.38, deskZ1, 9.1, flY + 2.55, deskZ2, '#c69363', { topHex: '#d7a879', edgeHex: '#6b4423', maxStep: 3.5 });
+    sc.addBox(6.9, flY, deskZ1 + 0.15, 9.0, flY + 2.38, deskZ1 + 0.35, '#27313d', { edges: false });
+    sc.addBox(6.9, flY, deskZ2 - 0.35, 9.0, flY + 2.38, deskZ2 - 0.15, '#27313d', { edges: false });
+    sc.addBox(8.55, flY + 2.65, deskMidZ - 1.35, 8.68, flY + 3.45, deskMidZ - 0.15, '#1e293b', { edgeHex: '#475569' });
+    sc.addBox(8.55, flY + 2.65, deskMidZ + 0.15, 8.68, flY + 3.45, deskMidZ + 1.35, '#1e293b', { edgeHex: '#475569' });
+    sc.addCylinder(5.9, flY, deskMidZ, 0.72, 0.15, flY + 1.55, 7, '#334155');
+    sc.addBox(5.2, flY + 1.55, deskMidZ - 0.8, 6.6, flY + 1.85, deskMidZ + 0.8, '#334155');
+    sc.addBox(5.1, flY + 1.85, deskMidZ - 0.75, 5.4, flY + 3.65, deskMidZ + 0.75, '#1e293b');
+    for (const gz of [deskMidZ - 2.3, deskMidZ, deskMidZ + 2.3]) {
+      sc.addBox(4.52, flY + 4.0, gz - 0.45, 4.78, flY + 5.6, gz + 0.45, '#b45309', { edgeHex: '#451a03' });
+      sc.addBox(4.58, flY + 5.6, gz - 0.10, 4.74, flY + 7.1, gz + 0.10, '#78350f', { edges: false });
+    }
+    if (state.showPeople) sc.addSeatedPerson(5.9, flY, deskMidZ, '#0f766e');
+
+    // Indoor Queen Sleeper Sofa + Guest Bed Mode
+    const sofX1 = is9A ? 12.1 : 11.8, sofX2 = sofX1 + 6.6;
+    const sofZ2 = is9A ? 121.0 : 120.5, sofZ1 = sofZ2 - 3.0;
+    sc.addBox(sofX1, flY + 0.1, sofZ1, sofX2, flY + 1.45, sofZ2, '#d9e3da', { edgeHex: '#475569', maxStep: 3.5 });
+    sc.addBox(sofX1, flY + 1.45, sofZ2 - 0.65, sofX2, flY + 2.75, sofZ2, '#c5d6c7', { edgeHex: '#475569', maxStep: 3.5 });
+    sc.addBox(sofX1, flY + 0.1, sofZ1, sofX1 + 0.5, flY + 2.1, sofZ2, '#c5d6c7');
+    sc.addBox(sofX2 - 0.5, flY + 0.1, sofZ1, sofX2, flY + 2.1, sofZ2, '#c5d6c7');
+    if (state.guestBed) {
+      const bx1 = (sofX1 + sofX2) / 2 - 2.5, bx2 = (sofX1 + sofX2) / 2 + 2.5, bz1 = sofZ2 - 6.67;
+      sc.addBox(bx1, flY + 0.65, bz1, bx2, flY + 1.55, sofZ2 - 0.6, '#ffffff', { topHex: '#f1f5f9', edgeHex: '#2563eb', maxStep: 3.5 });
+      sc.addBox(bx1 + 0.1, flY + 1.55, bz1 + 0.1, bx2 - 0.1, flY + 1.72, sofZ2 - 2.6, '#bfdbfe', { edgeHex: '#3b82f6', maxStep: 3.5 });
+      zoneLabels.push({ pos: [(bx1+bx2)/2, flY + 2.2, (bz1+sofZ2)/2], text: 'QUEEN BED 60"×80"', bg: 'rgba(29,78,216,0.9)', fg: '#fff' });
+    }
+
+    // ADU Roof (hidden in Cutaway)
+    if (!state.cutaway) {
+      sc.addBox(aduX1 - 0.4, wallTop, aduZ1 - 0.4, aduX2 + 0.4, roofTop, aduZ2 + 0.4, '#27303c', {
+        topHex: '#94a3b8', botHex: '#f8fafc', edgeHex: '#0f172a', maxStep: 4.5,
+      });
+    }
+
+    // F. OUTDOOR ROOF, FURNITURE & WHEELED GRILL
+    const rSoffit = 9.0, rTop = 9.75, postW = 0.42;
+    const addPost = (px, pz) => sc.addBox(px - postW/2, 0, pz - postW/2, px + postW/2, rSoffit, pz + postW/2, '#27303c', { edgeHex: '#0f172a' });
+    const patioRoofOpts = state.cutaway
+      ? { alpha: 0.14, topHex: '#d97706', botHex: '#d97706', edgeHex: '#b45309', outlineEdges: true, edgeWidth: 1.5, maxStep: 5.0 }
+      : { topHex: '#64748b', botHex: '#b97b45', edgeHex: '#0f172a', maxStep: 4.5 };
+
+    if (is9A) {
+      sc.addBox(10.0, rSoffit, 104.9, 20.0, rTop, 113.0, '#27303c', patioRoofOpts);
+      sc.addBox(20.0, rSoffit, 104.9, 30.5, rTop, 121.0, '#27303c', patioRoofOpts);
+      addPost(10.3, 106.0); addPost(20.0, 106.0); addPost(30.2, 106.0);
+      addPost(30.2, 120.7); addPost(20.2, 120.7); addPost(10.3, 112.7);
+      drawLSofa3D(sc, 10.6, 106.2, 18.8, 112.4);
+      drawDiningSet3D(sc, 25.25, 113.5, false);
+      drawWheeledGrillAndHighTable3D(sc, 20.8, 124.2, 26.0, 124.2, 20.0);
+      if (state.showPeople) {
+        sc.addPerson(23.0, 0.0, 122.7, '#d97706');
+        sc.addPerson(38.5, 0.05, 114.0, '#2563eb');
+      }
+      dimAnnotations.push(
+        { a: [10.0, 0.15, 97.7], b: [10.0, 0.15, 105.7], label: "8'-0\" SEP", color: '#15803d' },
+        { a: [10.0, 0.15, 105.7], b: [10.0, 0.15, 113.0], label: "7'-4\" NW", color: '#b45309' },
+        { a: [4.0, 0.15, 128.0], b: [20.0, 0.15, 128.0], label: "16'-0\" ADU", color: '#6b21a8' },
+        { a: [20.0, 0.15, 128.0], b: [30.5, 0.15, 128.0], label: "10'-6\" ROOF", color: '#b45309' },
+        { a: [31.8, 0.15, 103.0], b: [46.5, 0.15, 103.0], label: "14'-8\" TURF W", color: '#15803d' },
+        { a: [47.2, 0.15, 103.5], b: [47.2, 0.15, 125.0], label: "21'-6\" TURF L", color: '#15803d' },
+      );
+      zoneLabels.push(
+        { pos: [14.8, 3.6, 109.3], text: 'COVERED L-SOFA', bg: 'rgba(21,94,117,0.88)', fg: '#fff' },
+        { pos: [25.25, 3.6, 113.5], text: '6-SEAT DINING', bg: 'rgba(146,64,14,0.88)', fg: '#fff' },
+        { pos: [25.4, 4.4, 125.4], text: 'OPEN-SKY GRILL + HIGH TBL', bg: 'rgba(30,41,59,0.88)', fg: '#fff' },
+        { pos: [39.15, 0.8, 114.2], text: 'PLAY TURF · 315 SF', bg: 'rgba(21,128,61,0.9)', fg: '#fff' },
+      );
+    } else if (is9B) {
+      sc.addBox(19.0, rSoffit, 107.0, 29.5, rTop, 121.0, '#27303c', patioRoofOpts);
+      addPost(19.2, 107.3); addPost(29.2, 107.3); addPost(29.2, 120.7); addPost(19.2, 120.7);
+      sc.addBox(8.0, rSoffit + 0.1, 108.0, 19.0, rTop - 0.1, 111.0, '#27303c', patioRoofOpts);
+      drawLSofa3D(sc, 7.2, 101.2, 15.2, 107.4);
+      drawDiningSet3D(sc, 24.25, 114.0, false);
+      drawWheeledGrillAndHighTable3D(sc, 19.8, 124.2, 25.0, 124.2, 19.0);
+      if (state.showPeople) {
+        sc.addPerson(22.0, 0.0, 122.7, '#d97706');
+        sc.addPerson(38.5, 0.05, 114.0, '#2563eb');
+      }
+      dimAnnotations.push(
+        { a: [4.0, 0.15, 128.0], b: [19.0, 0.15, 128.0], label: "15'-0\" ADU", color: '#6b21a8' },
+        { a: [19.0, 0.15, 128.0], b: [29.5, 0.15, 128.0], label: "10'-6\" ROOF", color: '#b45309' },
+        { a: [30.8, 0.15, 102.5], b: [46.5, 0.15, 102.5], label: "15'-8\" TURF W", color: '#15803d' },
+        { a: [47.2, 0.15, 103.0], b: [47.2, 0.15, 125.5], label: "22'-6\" TURF L", color: '#15803d' },
+      );
+      zoneLabels.push(
+        { pos: [11.2, 3.6, 104.3], text: 'OPEN-SKY L-SOFA (OAK SHADE)', bg: 'rgba(30,64,175,0.88)', fg: '#fff' },
+        { pos: [24.25, 3.6, 114.0], text: '6-SEAT DINING (147 SF ROOF)', bg: 'rgba(146,64,14,0.88)', fg: '#fff' },
+        { pos: [24.4, 4.4, 125.4], text: 'OPEN-SKY GRILL + HIGH TBL', bg: 'rgba(30,41,59,0.88)', fg: '#fff' },
+        { pos: [38.65, 0.8, 114.2], text: 'PLAY TURF · 353 SF (BIGGEST!)', bg: 'rgba(21,128,61,0.92)', fg: '#fff' },
+      );
+    } else if (is9C) {
+      sc.addBox(19.0, rSoffit, 105.7, 30.5, rTop, 121.0, '#27303c', patioRoofOpts);
+      addPost(19.2, 106.0); addPost(30.2, 106.0); addPost(30.2, 120.7); addPost(19.2, 120.7);
+      sc.addBox(8.0, rSoffit + 0.1, 108.0, 19.0, rTop - 0.1, 111.0, '#27303c', patioRoofOpts);
+      sc.addBox(19.7, 0.15, 106.1, 22.4, 0.95, 112.1, '#a77242', { maxStep: 3.5 });
+      sc.addBox(19.8, 0.95, 106.2, 22.3, 1.48, 112.0, '#efe9dd', { edgeHex: '#94a3b8', maxStep: 3.5 });
+      sc.addBox(19.7, 0.95, 106.1, 20.25, 2.72, 112.1, '#dfd6c5', { edgeHex: '#64748b', maxStep: 3.5 });
+      sc.addBox(23.6, 1.12, 107.2, 25.9, 1.32, 111.0, '#b98350', { topHex: '#c89562' });
+      sc.addBox(27.1, 0.15, 106.4, 29.7, 1.45, 109.0, '#efe9dd', { edgeHex: '#64748b' });
+      sc.addBox(27.1, 1.45, 106.4, 29.7, 2.65, 106.95, '#dfd6c5', { edgeHex: '#64748b' });
+      drawDiningSet3D(sc, 24.9, 116.9, true);
+      drawWheeledGrillAndHighTable3D(sc, 19.8, 124.2, 25.4, 124.2, 19.0);
+      if (state.showPeople) {
+        sc.addPerson(22.0, 0.0, 122.7, '#d97706');
+        sc.addPerson(38.5, 0.05, 114.0, '#2563eb');
+      }
+      dimAnnotations.push(
+        { a: [4.0, 0.15, 128.0], b: [19.0, 0.15, 128.0], label: "15'-0\" ADU", color: '#6b21a8' },
+        { a: [19.0, 0.15, 128.0], b: [30.5, 0.15, 128.0], label: "11'-6\" ROOF", color: '#b45309' },
+        { a: [28.6, 0.25, 112.1], b: [28.6, 0.25, 115.0], label: "2'-10\" PASS", color: '#d97706' },
+        { a: [31.8, 0.15, 103.0], b: [46.5, 0.15, 103.0], label: "14'-8\" TURF W", color: '#15803d' },
+        { a: [47.2, 0.15, 103.5], b: [47.2, 0.15, 125.0], label: "21'-6\" TURF L", color: '#15803d' },
+      );
+      zoneLabels.push(
+        { pos: [14.2, 1.0, 104.5], text: 'WIDE-OPEN STONE COURT', bg: 'rgba(51,65,85,0.85)', fg: '#fff' },
+        { pos: [24.2, 3.6, 108.8], text: 'SLIM 3-SEAT SOFA', bg: 'rgba(107,33,168,0.88)', fg: '#fff' },
+        { pos: [24.9, 3.6, 116.9], text: '6-SEAT DINING', bg: 'rgba(146,64,14,0.88)', fg: '#fff' },
+        { pos: [24.8, 4.4, 125.4], text: 'OPEN-SKY GRILL + HIGH TBL', bg: 'rgba(30,41,59,0.88)', fg: '#fff' },
+        { pos: [39.15, 0.8, 114.2], text: 'PLAY TURF · 315 SF', bg: 'rgba(21,128,61,0.9)', fg: '#fff' },
+      );
+    }
+
+    if (state.cutaway) {
+      zoneLabels.push(
+        { pos: [8.0, 2.4, 124.0], text: "BATH 7'×5'", bg: 'rgba(15,23,42,0.88)', fg: '#fff' },
+        { pos: [14.8, 2.4, 125.3], text: 'KITCHEN 15.8 SF', bg: 'rgba(15,23,42,0.88)', fg: '#fff' },
+        { pos: [7.9, 3.5, deskMidZ], text: is9A ? "DESK 7'-6\"" : "DESK 8'-0\"", bg: 'rgba(15,118,110,0.92)', fg: '#fff' },
+      );
+    }
+
+    scene = sc;
+    updateSpecCard();
+    needsDraw = true;
+  }
+
+  // =========================================================================
+  // 4. CAMERA SYSTEM & SOFTWARE PERSPECTIVE PIPELINE
+  // =========================================================================
+  const cam = {
+    target: [18.5, 3.8, 117.5],
+    yaw: 1.17,
+    pitch: 0.15,
+    dist: 29.7,
+    fov: 48 * Math.PI / 180,
+    anim: null,
+  };
+
+  function getCamPresets() {
+    const is9A = state.option === '9A';
+    const deskZ = is9A ? 117.5 : 116.0;
+    const isNarrow = window.innerWidth < 640;
+    const distScale = isNarrow ? 1.32 : 1.0; // Pull back slightly on portrait iPhone so whole yard fits!
+    return {
+      photo:  { target: [18.5, 3.8, 117.5], yaw: 1.17, pitch: 0.16, dist: 29.7 * distScale },
+      birds:  { target: [23.5, 2.0, 116.0], yaw: 0.76, pitch: 0.62, dist: 50.5 * distScale },
+      desk:   { target: [34.0, 3.9, deskZ - 0.8], yaw: -1.603, pitch: 0.030, dist: 24.72 },
+      dining: { target: [21.5, 3.6, 118.5], yaw: -0.22, pitch: 0.10, dist: 19.5 * (isNarrow ? 1.12 : 1.0) },
+      couch:  is9A
+        ? { target: [34.0, 3.2, 112.0], yaw: -1.42, pitch: 0.06, dist: 19.5 }
+        : (state.option === '9B'
+          ? { target: [32.0, 3.2, 113.0], yaw: -1.16, pitch: 0.06, dist: 21.5 }
+          : { target: [39.0, 3.0, 109.5], yaw: -1.55, pitch: 0.05, dist: 17.5 }),
+      plan:   { target: [25.0, 1.0, 114.5], yaw: 0.0, pitch: 1.46, dist: 54.0 * distScale },
+    };
+  }
+
+  function camEye() {
+    const cp = Math.cos(cam.pitch);
+    return [
+      cam.target[0] + Math.sin(cam.yaw) * cp * cam.dist,
+      Math.max(1.2, cam.target[1] + Math.sin(cam.pitch) * cam.dist),
+      cam.target[2] - Math.cos(cam.yaw) * cp * cam.dist,
+    ];
+  }
+
+  function getCameraBasis(cw, ch) {
+    const eye = camEye();
+    const fwd = V3.norm(V3.sub(cam.target, eye));
+    const right = V3.norm(V3.cross(fwd, [0, 1, 0]));
+    const up = V3.cross(right, fwd);
+    // Use vertical FOV scaled nicely for both portrait iPhone & landscape iPad
+    const f = (Math.min(cw, ch * 1.15) * 0.5) / Math.tan(cam.fov * 0.5);
+    return { eye, fwd, right, up, f, cx: cw * 0.5, cy: ch * 0.5 };
+  }
+
+  function worldToCam(basis, p) {
+    const dx = p[0] - basis.eye[0], dy = p[1] - basis.eye[1], dz = p[2] - basis.eye[2];
+    return [
+      dx*basis.right[0] + dy*basis.right[1] + dz*basis.right[2],
+      dx*basis.up[0]    + dy*basis.up[1]    + dz*basis.up[2],
+      dx*basis.fwd[0]   + dy*basis.fwd[1]   + dz*basis.fwd[2],
+    ];
+  }
+
+  function clipPolyNear(camPts, nearZ = 0.55) {
+    const out = [];
+    const n = camPts.length;
+    for (let i = 0; i < n; i++) {
+      const a = camPts[i], b = camPts[(i + 1) % n];
+      const aIn = a[2] >= nearZ, bIn = b[2] >= nearZ;
+      if (aIn) out.push(a);
+      if (aIn !== bIn) {
+        const t = (nearZ - a[2]) / (b[2] - a[2]);
+        out.push([a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t, nearZ]);
+      }
+    }
+    return out;
+  }
+
+  function projCamPt(basis, cp) {
+    const inv = basis.f / cp[2];
+    return [basis.cx + cp[0] * inv, basis.cy - cp[1] * inv];
+  }
+
+  function projWorldPt(basis, p) {
+    const cp = worldToCam(basis, p);
+    if (cp[2] < 0.45) return null;
+    const inv = basis.f / cp[2];
+    return { sx: basis.cx + cp[0] * inv, sy: basis.cy - cp[1] * inv, cz: cp[2] };
+  }
+
+  function raycastGround(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const basis = getCameraBasis(rect.width, rect.height);
+    const sx = (clientX - rect.left) - basis.cx;
+    const sy = basis.cy - (clientY - rect.top);
+    const dir = V3.norm(V3.add(
+      V3.add(V3.scale(basis.fwd, basis.f), V3.scale(basis.right, sx)),
+      V3.scale(basis.up, sy)
+    ));
+    if (Math.abs(dir[1]) < 1e-4) return null;
+    const t = -basis.eye[1] / dir[1];
+    if (t <= 0 || t > 250) return null;
+    const hit = V3.add(basis.eye, V3.scale(dir, t));
+    if (hit[0] < -5 || hit[0] > 55 || hit[2] < 85 || hit[2] > 136) return null;
+    return [hit[0], 0.08, hit[2]];
+  }
+
+  function animateCamTo(presetKey) {
+    const p = getCamPresets()[presetKey];
+    if (!p) return;
+    if (presetKey === 'plan' && !state.cutaway) {
+      state.cutaway = true;
+      document.getElementById('btn-cutaway').setAttribute('aria-pressed', 'true');
+      buildScene();
+    }
+    cam.anim = {
+      t0: performance.now(), dur: 420,
+      from: { target: [...cam.target], yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist },
+      to: p,
+    };
+    needsDraw = true;
+  }
+
+  function getSunVector(hour) {
+    const frac = (hour - 6.0) / 12.0;
+    const az = (frac - 0.5) * Math.PI * 0.95 - 0.55;
+    const el = Math.max(0.22, Math.sin(Math.max(0.08, Math.min(0.92, frac)) * Math.PI) * 1.15);
+    return V3.norm([Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)]);
+  }
+
+  function shadeColor(rgb, norm, sunDir, sunCol, alpha) {
+    const diff = Math.max(0, V3.dot(norm, sunDir));
+    const hemi = norm[1] * 0.5 + 0.5;
+    const ambR = 0.48 + 0.30 * hemi, ambG = 0.51 + 0.30 * hemi, ambB = 0.56 + 0.31 * hemi;
+    const back = Math.max(0, norm[0]*(-sunDir[0]) + norm[1]*0.35 + norm[2]*(-sunDir[2])) * 0.14;
+    const r = Math.min(255, Math.round(rgb[0] * (ambR * 0.72 + sunCol[0] * (diff * 0.58 + back))));
+    const g = Math.min(255, Math.round(rgb[1] * (ambG * 0.72 + sunCol[1] * (diff * 0.58 + back))));
+    const b = Math.min(255, Math.round(rgb[2] * (ambB * 0.72 + sunCol[2] * (diff * 0.58 + back))));
+    return alpha >= 0.99 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+  }
+
+  // =========================================================================
+  // 5. RENDER FRAME (Dirty-Flagged 60fps — Super Battery-Friendly on iPhone!)
+  // =========================================================================
+  let needsDraw = true;
+
+  function drawClippedLine(basis, a, b, color, width, dash) {
+    let ca = worldToCam(basis, a), cb = worldToCam(basis, b);
+    const nearZ = 0.55;
+    if (ca[2] < nearZ && cb[2] < nearZ) return;
+    if (ca[2] < nearZ) {
+      const t = (nearZ - ca[2]) / (cb[2] - ca[2]);
+      ca = [ca[0]+(cb[0]-ca[0])*t, ca[1]+(cb[1]-ca[1])*t, nearZ];
+    } else if (cb[2] < nearZ) {
+      const t = (nearZ - cb[2]) / (ca[2] - cb[2]);
+      cb = [cb[0]+(ca[0]-cb[0])*t, cb[1]+(ca[1]-cb[1])*t, nearZ];
+    }
+    const pa = projCamPt(basis, ca), pb = projCamPt(basis, cb);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(pa[0], pa[1]);
+    ctx.lineTo(pb[0], pb[1]);
+    ctx.stroke();
+    if (dash) ctx.setLineDash([]);
+  }
+
+  function drawFaceList(basis, list, sunDir, sunCol, sortFaces) {
+    const prepared = [];
+    for (let i = 0; i < list.length; i++) {
+      const f = list[i];
+      // Backface culling in world space for opaque faces
+      if (!f.twoSided) {
+        const toEye = V3.sub(basis.eye, f.pts[0]);
+        if (V3.dot(f.norm, toEye) <= -0.001) continue;
+      }
+      const camPts = f.pts.map(p => worldToCam(basis, p));
+      let anyIn = false;
+      for (const cp of camPts) { if (cp[2] >= 0.55) { anyIn = true; break; } }
+      if (!anyIn) continue;
+      const clipped = clipPolyNear(camPts, 0.55);
+      if (clipped.length < 3) continue;
+      let zSum = 0;
+      for (const cp of clipped) zSum += cp[2];
+      prepared.push({ f, clipped, depth: (zSum / clipped.length) + (f.bias || 0) });
+    }
+    if (sortFaces) prepared.sort((a, b) => b.depth - a.depth);
+
+    for (let i = 0; i < prepared.length; i++) {
+      const { f, clipped } = prepared[i];
+      ctx.beginPath();
+      const p0 = projCamPt(basis, clipped[0]);
+      ctx.moveTo(p0[0], p0[1]);
+      for (let k = 1; k < clipped.length; k++) {
+        const pk = projCamPt(basis, clipped[k]);
+        ctx.lineTo(pk[0], pk[1]);
+      }
+      ctx.closePath();
+      ctx.fillStyle = shadeColor(f.rgb, f.norm, sunDir, sunCol, f.alpha);
+      ctx.fill();
+      if (f.stroke) {
+        ctx.strokeStyle = f.stroke;
+        ctx.globalAlpha = f.strokeAlpha;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+      }
+    }
+  }
+
+  function drawPill(x, y, text, bg, fg, border) {
+    ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 11, ph = 18, rx = x - pw/2, ry = y - ph/2;
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(rx, ry, pw, ph, 5) : ctx.rect(rx, ry, pw, ph);
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    ctx.fillStyle = fg;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y + 0.5);
+  }
+
+  function renderFrame(now) {
+    const wrap = document.getElementById('viewport');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = wrap.clientWidth, ch = wrap.clientHeight;
+    if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      needsDraw = true;
+    }
+
+    if (cam.anim) {
+      const u = Math.min(1, (now - cam.anim.t0) / cam.anim.dur);
+      const e = 1 - Math.pow(1 - u, 3);
+      const lerp = (a, b) => a + (b - a) * e;
+      cam.target[0] = lerp(cam.anim.from.target[0], cam.anim.to.target[0]);
+      cam.target[1] = lerp(cam.anim.from.target[1], cam.anim.to.target[1]);
+      cam.target[2] = lerp(cam.anim.from.target[2], cam.anim.to.target[2]);
+      cam.yaw   = lerp(cam.anim.from.yaw, cam.anim.to.yaw);
+      cam.pitch = lerp(cam.anim.from.pitch, cam.anim.to.pitch);
+      cam.dist  = lerp(cam.anim.from.dist, cam.anim.to.dist);
+      if (u >= 1) cam.anim = null;
+      needsDraw = true;
+    }
+
+    if (needsDraw) {
+      needsDraw = false;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      const basis = getCameraBasis(cw, ch);
+      const sunDir = getSunVector(state.sunHour);
+      const warm = Math.max(0, (state.sunHour - 14.5) / 3.5);
+      const sunCol = [1.0, 0.98 - warm * 0.12, 0.94 - warm * 0.24];
+
+      // 1. Ground planes (ordered: surround -> pavers -> beds -> turf -> ADU floor)
+      drawFaceList(basis, scene.groundFaces, sunDir, sunCol, false);
+
+      // 2. Ground lines (4' paver grid + Atherton dashed setback boxes)
+      for (const ln of scene.groundLines) drawClippedLine(basis, ln.a, ln.b, ln.color, ln.width, ln.dash);
+
+      // 3. Depth-sorted 3D Architecture, Furniture, Trees & People
+      drawFaceList(basis, scene.faces, sunDir, sunCol, true);
+
+      // 4. Crisp Architectural Feature Lines
+      for (const ln of scene.lines) drawClippedLine(basis, ln.a, ln.b, ln.color, ln.width, ln.dash);
+
+      // 5. Floating Dimensions & Zone Badges
+      if (state.showDims) {
+        for (const d of dimAnnotations) {
+          const pa = projWorldPt(basis, d.a), pb = projWorldPt(basis, d.b);
+          if (!pa || !pb) continue;
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+          ctx.fillStyle = d.color;
+          for (const p of [pa, pb]) { ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.0, 0, Math.PI*2); ctx.fill(); }
+          drawPill((pa.sx + pb.sx)/2, (pa.sy + pb.sy)/2 - 10, d.label, '#ffffff', d.color, d.color);
+        }
+        for (const z of zoneLabels) {
+          const p = projWorldPt(basis, z.pos);
+          if (!p || p.sx < 18 || p.sx > cw - 18 || p.sy < 18 || p.sy > ch - 18) continue;
+          drawPill(p.sx, p.sy, z.text, z.bg, z.fg, null);
+        }
+      }
+
+      // 6. Interactive 3D Tape Measure Overlay
+      if (state.measurePts.length > 0) {
+        const pts2 = state.measurePts.map(pt => projWorldPt(basis, pt));
+        for (const p of pts2) {
+          if (!p) continue;
+          ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(p.sx, p.sy, 5.5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        }
+        if (state.measurePts.length === 2 && pts2[0] && pts2[1]) {
+          const [a, b] = state.measurePts;
+          const distFt = Math.hypot(b[0] - a[0], b[2] - a[2]);
+          ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.moveTo(pts2[0].sx, pts2[0].sy); ctx.lineTo(pts2[1].sx, pts2[1].sy); ctx.stroke();
+          ctx.setLineDash([]);
+          drawPill((pts2[0].sx + pts2[1].sx)/2, (pts2[0].sy + pts2[1].sy)/2 - 14,
+            `📏 ${fmtFeetInches(distFt)} (${distFt.toFixed(1)}')`, '#b45309', '#ffffff', '#fef3c7');
+        }
+      }
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  // =========================================================================
+  // 6. TOUCH & POINTER ORBIT / PINCH-ZOOM / PAN + TAPE MEASURE
+  // =========================================================================
+  const vpEl = document.getElementById('viewport');
+  const pointers = new Map();
+  let lastPinchDist = null, lastMid = null, downPos = null, moved = false;
+
+  vpEl.addEventListener('pointerdown', (e) => {
+    if (e.target !== canvas) return;
+    vpEl.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: e.button });
+    if (pointers.size === 1) { downPos = { x: e.clientX, y: e.clientY }; moved = false; }
+    cam.anim = null;
+  });
+
+  vpEl.addEventListener('pointermove', (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    const prev = pointers.get(e.pointerId);
+    const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 5) moved = true;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, btn: prev.btn });
+
+    if (pointers.size === 1) {
+      if (prev.btn === 2 || e.shiftKey) panCamera(dx, dy);
+      else {
+        cam.yaw -= dx * 0.008;
+        cam.pitch = Math.max(0.02, Math.min(1.50, cam.pitch + dy * 0.0068));
+      }
+    } else if (pointers.size === 2) {
+      const [p1, p2] = Array.from(pointers.values());
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const mid = { x: (p1.x + p2.x)/2, y: (p1.y + p2.y)/2 };
+      if (lastPinchDist !== null) cam.dist = Math.max(8, Math.min(95, cam.dist * (lastPinchDist / Math.max(10, dist))));
+      if (lastMid !== null) panCamera(mid.x - lastMid.x, mid.y - lastMid.y);
+      lastPinchDist = dist; lastMid = mid;
+    }
+    needsDraw = true;
+  });
+
+  function panCamera(dx, dy) {
+    const speed = cam.dist * 0.0019;
+    const rightX = Math.cos(cam.yaw), rightZ = Math.sin(cam.yaw);
+    const fwdX = -Math.sin(cam.yaw), fwdZ = Math.cos(cam.yaw);
+    cam.target[0] = Math.max(0, Math.min(50, cam.target[0] - (rightX * dx - fwdX * dy) * speed));
+    cam.target[2] = Math.max(85, Math.min(132, cam.target[2] - (rightZ * dx - fwdZ * dy) * speed));
+  }
+
+  vpEl.addEventListener('pointerup', (e) => {
+    if (state.measureMode && !moved && pointers.size === 1 && pointers.has(e.pointerId)) {
+      const pt = raycastGround(e.clientX, e.clientY);
+      if (pt) {
+        if (state.measurePts.length >= 2) state.measurePts = [];
+        state.measurePts.push(pt);
+        updateMeasureText();
+        needsDraw = true;
+      }
+    }
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) { lastPinchDist = null; lastMid = null; }
+  });
+
+  vpEl.addEventListener('pointercancel', (e) => {
+    pointers.delete(e.pointerId);
+    lastPinchDist = null; lastMid = null;
+  });
+
+  vpEl.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.anim = null;
+    cam.dist = Math.max(8, Math.min(95, cam.dist * (1 + e.deltaY * 0.0012)));
+    needsDraw = true;
+  }, { passive: false });
+
+  vpEl.addEventListener('contextmenu', e => e.preventDefault());
+
+  // =========================================================================
+  // 7. UI WIRING
+  // =========================================================================
+  function updateSpecCard() {
+    const specs = {
+      '9A': {
+        title: '★ 9A — Split L-Wrap (Top Pick)',
+        html: '• <strong>ADU:</strong> 16\'×14\' (224 SF) · Rotated <strong>7\'×5\' Bath</strong> · <strong>7\'-6" Desk</strong><br>' +
+              '• <strong>Roof:</strong> 233 SF L-Wrap (0 FAR) · Covered L-Sofa + 6-Seat Dining<br>' +
+              '• <strong>Turf:</strong> <strong>14\'-8" × 21\'-6" (315 SF)</strong> · Grill Open-Sky'
+      },
+      '9B': {
+        title: '9B — Simple Roof + Oak Terrace',
+        html: '• <strong>ADU:</strong> 15\'×16\' (240 SF) · Rotated <strong>7\'×5\' Bath</strong> · <strong>8\'-0" Desk</strong><br>' +
+              '• <strong>Roof:</strong> 147 SF Dining Roof + 3\' Eave · Open-Sky L-Sofa<br>' +
+              '• <strong>Turf:</strong> <strong>15\'-8" × 22\'-6" (353 SF — Biggest!)</strong>'
+      },
+      '9C': {
+        title: '9C — Single NE Stack',
+        html: '• <strong>ADU:</strong> 15\'×16\' (240 SF) · Rotated <strong>7\'×5\' Bath</strong> · <strong>8\'-0" Desk</strong><br>' +
+              '• <strong>Roof:</strong> 176 SF NE Wing (3-Seat Sofa + Dining · <strong>2\'-10" Pass</strong>)<br>' +
+              '• <strong>Turf:</strong> <strong>14\'-8" × 21\'-6" (315 SF)</strong> · Open House Court'
+      },
+    }[state.option];
+    document.getElementById('spec-title').textContent = specs.title;
+    document.getElementById('spec-lines').innerHTML = specs.html;
+  }
+
+  function updateMeasureText() {
+    const el = document.getElementById('measure-text');
+    if (state.measurePts.length === 0) el.textContent = 'Tap point A on ground/patio, then point B.';
+    else if (state.measurePts.length === 1) el.textContent = 'Point A set — now tap point B.';
+    else {
+      const [a, b] = state.measurePts;
+      const d = Math.hypot(b[0]-a[0], b[2]-a[2]);
+      el.innerHTML = `Measured: <strong>${fmtFeetInches(d)}</strong> (${d.toFixed(2)} ft). Tap again to reset.`;
+    }
+  }
+
+  document.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.option = btn.dataset.opt;
+      document.querySelectorAll('.opt-btn').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      buildScene();
+    });
+  });
+
+  document.querySelectorAll('.cam-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cam-btn').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+      animateCamTo(btn.dataset.cam);
+    });
+  });
+
+  const bindToggle = (id, key, onChange) => {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      state[key] = !state[key];
+      el.setAttribute('aria-pressed', state[key] ? 'true' : 'false');
+      if (onChange) onChange(el);
+      buildScene();
+    });
+  };
+  bindToggle('btn-cutaway', 'cutaway');
+  bindToggle('btn-doors', 'doorsOpen', (el) => { el.textContent = state.doorsOpen ? 'Glass: Open' : 'Glass: Closed'; });
+  bindToggle('btn-bed', 'guestBed', () => {
+    if (state.guestBed && !state.cutaway) {
+      state.cutaway = true;
+      document.getElementById('btn-cutaway').setAttribute('aria-pressed', 'true');
+    }
+  });
+  bindToggle('btn-people', 'showPeople');
+  bindToggle('btn-dims', 'showDims');
+  bindToggle('btn-trees', 'showTrees');
+
+  const btnMeasure = document.getElementById('btn-measure');
+  btnMeasure.addEventListener('click', () => {
+    state.measureMode = !state.measureMode;
+    btnMeasure.classList.toggle('measure-active', state.measureMode);
+    btnMeasure.setAttribute('aria-pressed', state.measureMode ? 'true' : 'false');
+    document.getElementById('measure-banner').classList.toggle('hidden', !state.measureMode);
+    if (!state.measureMode) state.measurePts = [];
+    updateMeasureText();
+    needsDraw = true;
+  });
+  document.getElementById('btn-clear-measure').addEventListener('click', () => {
+    state.measurePts = [];
+    updateMeasureText();
+    needsDraw = true;
+  });
+
+  const sunSlider = document.getElementById('sun-slider');
+  sunSlider.addEventListener('input', () => {
+    state.sunHour = parseFloat(sunSlider.value);
+    const hr = Math.floor(state.sunHour);
+    const mn = Math.round((state.sunHour - hr) * 60);
+    const ampm = hr >= 12 ? 'PM' : 'AM';
+    const h12 = hr > 12 ? hr - 12 : hr;
+    document.getElementById('sun-label').textContent = `${h12}:${mn.toString().padStart(2,'0')} ${ampm}`;
+    needsDraw = true;
+  });
+
+  document.getElementById('btn-zoom-in').addEventListener('click', () => { cam.dist = Math.max(8, cam.dist * 0.82); needsDraw = true; });
+  document.getElementById('btn-zoom-out').addEventListener('click', () => { cam.dist = Math.min(95, cam.dist * 1.22); needsDraw = true; });
+  document.getElementById('btn-reset').addEventListener('click', () => animateCamTo('photo'));
+  document.getElementById('btn-collapse-spec').addEventListener('click', (e) => {
+    const body = document.getElementById('spec-body');
+    const hidden = body.classList.toggle('hidden');
+    e.target.textContent = hidden ? 'Specs' : 'Hide';
+  });
+
+  // Auto-collapse spec card on narrow iPhone portrait so 3D viewport gets max screen space!
+  if (window.innerWidth < 640) {
+    document.getElementById('spec-body').classList.add('hidden');
+    document.getElementById('btn-collapse-spec').textContent = 'Specs';
+  }
+
+  window.addEventListener('resize', () => { needsDraw = true; });
+
+  // Boot!
+  buildScene();
+  const initCam = getCamPresets().photo;
+  cam.target = [...initCam.target];
+  cam.yaw = initCam.yaw;
+  cam.pitch = initCam.pitch;
+  cam.dist = initCam.dist;
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
