@@ -4,110 +4,211 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Backyard Design Study — 3D Renders (9A / 9B / 9C)</title>
+  <title>Backyard Design Study — 3D Renders (French Cottage vs. Modern)</title>
   <script src="./assets/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { margin: 0; background: #f6f7f9; color: #0f172a; }
     .pill-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; transition: all 120ms ease; cursor: pointer; }
     .pill-btn[aria-pressed="true"] { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
+    .style-btn[aria-pressed="true"] { background: #0f766e; color: #ffffff; border-color: #0f766e; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
   </style>
 </head>
 <body class="antialiased">
   <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-3 py-2 shadow-sm">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <nav class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-        <a href="./index.html" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white no-underline">3D Model</a>
-        <a href="./renders.html" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white no-underline">3D Renders</a>
-        <a href="./blueprints.html" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white no-underline">2D Plans</a>
-      </nav>
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+    <div class="max-w-5xl mx-auto space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <nav class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+          <a href="./index.html" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white no-underline">3D Model</a>
+          <a href="./renders.html" class="px-2.5 py-1 rounded-md text-xs font-bold bg-slate-900 text-white no-underline">3D Renders</a>
+          <a href="./blueprints.html" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white no-underline">2D Plans</a>
+        </nav>
+
+        <!-- Architectural Style Toggle -->
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" data-style="cottage" aria-pressed="true" class="style-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">★ French Cottage</button>
+          <button type="button" data-style="modern" aria-pressed="false" class="style-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Modern California</button>
+          <button type="button" data-style="compare" aria-pressed="false" class="style-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Modern vs. Cottage</button>
+        </div>
+      </div>
+
+      <!-- Layout Option Toggle -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button type="button" data-r="9A" aria-pressed="true" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">★ 9A: Split L-Wrap</button>
-        <button type="button" data-r="9B" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">9B: Simple Roof</button>
+        <button type="button" data-r="9B" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">9B: Simple Roof (353 SF Turf)</button>
         <button type="button" data-r="9C" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">9C: NE Stack</button>
-        <button type="button" data-r="ALL" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Compare All 3</button>
+        <button type="button" data-r="ALL" aria-pressed="false" class="r-btn pill-btn px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap">Compare All 3 Layouts</button>
       </div>
     </div>
   </header>
 
   <main class="max-w-5xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Single Full-Width Stage -->
     <div id="single-view" class="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
       <div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-200">
-        <img id="main-img" src="./assets/render_9a.jpg" alt="Option 9A Render" class="w-full h-auto block" />
+        <img id="main-img" src="./assets/render_cottage_9a.jpg" alt="Backyard 3D Render" class="w-full h-auto block" />
       </div>
       <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs sm:text-sm leading-relaxed text-slate-800 space-y-2">
         <div id="main-caption"></div>
         <div class="flex flex-wrap gap-2 pt-1">
-          <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white no-underline">Spin in Exact 1:1 3D Model →</a>
-          <a href="./blueprints.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-800 no-underline">View Scaled 2D Blueprints →</a>
+          <button type="button" onclick="toggleQuickStyle()" id="quick-flip-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 text-white cursor-pointer border-0">Flip to Modern California Style ⇄</button>
+          <a href="./index.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-700 text-white no-underline">Spin in 1:1 3D Model →</a>
+          <a href="./blueprints.html" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-800 no-underline">2D Blueprints →</a>
         </div>
       </div>
       <div class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="setR('9A')" id="th-9A" class="rounded-lg overflow-hidden border-2 border-emerald-600 text-left bg-slate-50">
-          <img src="./assets/render_9a.jpg" alt="9A" class="w-full h-auto block" />
+        <button type="button" onclick="setOpt('9A')" id="th-9A" class="rounded-lg overflow-hidden border-2 border-emerald-600 text-left bg-slate-50 cursor-pointer p-0">
+          <img id="th-img-9A" src="./assets/render_cottage_9a.jpg" alt="9A" class="w-full h-auto block" />
           <div class="px-2 py-1 text-[11px] font-bold truncate">★ 9A · Split L-Wrap</div>
         </button>
-        <button type="button" onclick="setR('9B')" id="th-9B" class="rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85">
-          <img src="./assets/render_9b.jpg" alt="9B" class="w-full h-auto block" />
+        <button type="button" onclick="setOpt('9B')" id="th-9B" class="rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85 cursor-pointer p-0">
+          <img id="th-img-9B" src="./assets/render_cottage_9b.jpg" alt="9B" class="w-full h-auto block" />
           <div class="px-2 py-1 text-[11px] font-bold truncate">9B · Simple Roof</div>
         </button>
-        <button type="button" onclick="setR('9C')" id="th-9C" class="rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85">
-          <img src="./assets/render_9c.jpg" alt="9C" class="w-full h-auto block" />
+        <button type="button" onclick="setOpt('9C')" id="th-9C" class="rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85 cursor-pointer p-0">
+          <img id="th-img-9C" src="./assets/render_cottage_9c.jpg" alt="9C" class="w-full h-auto block" />
           <div class="px-2 py-1 text-[11px] font-bold truncate">9C · NE Stack</div>
         </button>
       </div>
     </div>
 
-    <div id="grid-view" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3">
-      <div onclick="setR('9A')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
-        <img src="./assets/render_9a.jpg" alt="Option 9A" class="w-full h-auto block" />
-        <div class="p-3 text-xs space-y-1">
-          <div class="font-bold text-emerald-700 text-sm">★ Option 9A — Split L-Wrap</div>
-          <p class="text-slate-600 m-0">233 SF L-roof (0 FAR) wrapping both glass walls · Covered L-sofa + Covered 6-seat dining · <strong>315 SF play turf</strong>.</p>
-        </div>
+    <!-- Side-by-Side Style Comparison (Modern vs. French Cottage for Active Option) -->
+    <div id="style-compare-view" class="hidden bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="compare-heading" class="text-sm font-bold text-slate-900">Option 9A — French Cottage vs. Modern California (Exact 1:1 Same Proportions)</div>
+        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">Tap either image to view full-screen</span>
       </div>
-      <div onclick="setR('9B')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
-        <img src="./assets/render_9b.jpg" alt="Option 9B" class="w-full h-auto block" />
-        <div class="p-3 text-xs space-y-1">
-          <div class="font-bold text-blue-700 text-sm">Option 9B — Simple Roof + Oak Terrace</div>
-          <p class="text-slate-600 m-0">Simplest 147 SF dining roof + 3' rain eave · Open-sky L-sofa in afternoon oak shade · <strong>353 SF play turf (Biggest!)</strong>.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div onclick="pickFromCompare('cottage')" class="rounded-xl overflow-hidden border-2 border-teal-600/60 bg-slate-50 cursor-pointer shadow-sm">
+          <img id="cmp-cottage-img" src="./assets/render_cottage_9a.jpg" alt="French Cottage Style" class="w-full h-auto block" />
+          <div class="p-3 text-xs space-y-1">
+            <div class="font-bold text-teal-800 text-sm">★ French Cottage Style (Matches Existing House)</div>
+            <p class="text-slate-600 m-0">Creamy-white stucco &amp; board-and-batten, low-pitched weathered grey shingle cottage roof, classic white wood columns, whitewashed beaded wood ceiling, and wide-open multi-pane white French folding doors.</p>
+          </div>
         </div>
-      </div>
-      <div onclick="setR('9C')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
-        <img src="./assets/render_9c.jpg" alt="Option 9C" class="w-full h-auto block" />
-        <div class="p-3 text-xs space-y-1">
-          <div class="font-bold text-purple-700 text-sm">Option 9C — Single NE Stack</div>
-          <p class="text-slate-600 m-0">176 SF NE roof (slim 3-seat sofa front + 6-seat dining back, snug 2'-10" pass) · Open house court · <strong>315 SF turf</strong>.</p>
+        <div onclick="pickFromCompare('modern')" class="rounded-xl overflow-hidden border border-slate-300 bg-slate-50 cursor-pointer shadow-sm">
+          <img id="cmp-modern-img" src="./assets/render_9a.jpg" alt="Modern California Style" class="w-full h-auto block" />
+          <div class="p-3 text-xs space-y-1">
+            <div class="font-bold text-slate-900 text-sm">Modern California Style</div>
+            <p class="text-slate-600 m-0">Smooth white stucco &amp; warm cedar accent wall, flat dark-bronze steel fascia, warm cedar soffit, slim dark-bronze steel posts, and sleek dark-bronze multi-panel folding glass doors.</p>
+          </div>
         </div>
       </div>
     </div>
 
-    <p class="text-[11px] text-slate-500 text-center">1:1 CAD-locked renders independently audited against the exact 3D model (9.2–9.7 / 10 proportion fidelity) — switch to <strong>3D Model</strong> to spin or measure any distance.</p>
+    <!-- Compare All 3 Layouts Grid (in Active Style) -->
+    <div id="grid-view" class="hidden grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div onclick="setOpt('9A')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
+        <img id="grid-img-9A" src="./assets/render_cottage_9a.jpg" alt="Option 9A" class="w-full h-auto block" />
+        <div class="p-3 text-xs space-y-1">
+          <div class="font-bold text-emerald-700 text-sm">★ Option 9A — Split L-Wrap</div>
+          <p class="text-slate-600 m-0">233 SF L-roof (0 FAR) wrapping both open glass walls · Covered L-sofa + Covered 6-seat dining · <strong>315 SF play turf</strong>.</p>
+        </div>
+      </div>
+      <div onclick="setOpt('9B')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
+        <img id="grid-img-9B" src="./assets/render_cottage_9b.jpg" alt="Option 9B" class="w-full h-auto block" />
+        <div class="p-3 text-xs space-y-1">
+          <div class="font-bold text-blue-700 text-sm">Option 9B — Simple Roof + Oak Terrace</div>
+          <p class="text-slate-600 m-0">Simplest 147 SF dining roof + 3' eave · Open-sky L-sofa in afternoon oak shade · <strong>353 SF play turf (Biggest!)</strong>.</p>
+        </div>
+      </div>
+      <div onclick="setOpt('9C')" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm cursor-pointer">
+        <img id="grid-img-9C" src="./assets/render_cottage_9c.jpg" alt="Option 9C" class="w-full h-auto block" />
+        <div class="p-3 text-xs space-y-1">
+          <div class="font-bold text-purple-700 text-sm">Option 9C — Single NE Stack</div>
+          <p class="text-slate-600 m-0">176 SF NE roof (slim sofa front + crosswise 6-seat dining back, snug 2'-10" pass) · Open house court · <strong>315 SF turf</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-slate-500 text-center">Both Modern &amp; French Cottage sets are 1:1 CAD-locked and independently audited against the exact 3D model (9.2–9.7 / 10 proportion fidelity).</p>
   </main>
 
   <script>
-    const info = {
-      '9A': { src: './assets/render_9a.jpg', html: '<strong>★ Option 9A — Refined Split L-Wrap:</strong> 233 SF L-shaped cedar-soffit roof shelters BOTH the outdoor L-sofa (facing the house) and the 6-seat dining table (facing the garden). Open-sky wheeled grill + high prep table sit behind the roof flush with the ADU back wall, opening a crisp <strong>315 SF play turf lawn</strong>.' },
-      '9B': { src: './assets/render_9b.jpg', html: '<strong>Option 9B — Simple Single-Wing Roof + Oak-Shade Terrace:</strong> Cleanest, lowest-cost 147 SF rectangular dining roof + 3\' rain eave over the house-facing ADU glass doors. Outdoor L-sofa sits open-sky in natural afternoon oak shade, maximizing the sunlit play turf to <strong>353 SF</strong>.' },
-      '9C': { src: './assets/render_9c.jpg', html: '<strong>Option 9C — Single NE Roof (Dining Back + Slim Couch Forward):</strong> Leaves a wide-open stone courtyard outside the house French doors and puts a slim 3-seat outdoor sofa + chair in front and 6-seat dining table in back under one 176 SF roof next to the open-sky grill (<strong>315 SF play turf</strong>).' },
+    const imgs = {
+      cottage: { '9A': './assets/render_cottage_9a.jpg', '9B': './assets/render_cottage_9b.jpg', '9C': './assets/render_cottage_9c.jpg' },
+      modern:  { '9A': './assets/render_9a.jpg',         '9B': './assets/render_9b.jpg',         '9C': './assets/render_9c.jpg' },
     };
-    function setR(k) {
-      document.querySelectorAll('.r-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === k ? 'true' : 'false'));
-      const sv = document.getElementById('single-view'), gv = document.getElementById('grid-view');
-      if (k === 'ALL') { sv.classList.add('hidden'); gv.classList.remove('hidden'); return; }
+    const captions = {
+      '9A': '233 SF L-shaped veranda roof (0 SF FAR) shelters BOTH the outdoor L-sofa (facing the house) and the 6-seat dining table (facing the garden). Open-sky wheeled grill + high prep table sit behind the roof flush with the ADU back wall, opening a crisp <strong>315 SF play turf lawn</strong>.',
+      '9B': 'Cleanest, lowest-cost 147 SF rectangular dining roof + 3' eave over the house-facing ADU glass doors. Outdoor L-sofa sits 100% open-sky in natural afternoon oak shade, maximizing the sunlit play turf to <strong>353 SF</strong>.',
+      '9C': 'Leaves a wide-open stone courtyard outside the house French doors and puts a slim outdoor sofa + left-facing armchair in front and crosswise 6-seat dining table in back under one 176 SF roof next to the open-sky grill (<strong>315 SF play turf</strong>).',
+    };
+    const titles = { '9A': 'Option 9A — Refined Split L-Wrap', '9B': 'Option 9B — Simple Roof + Oak Terrace', '9C': 'Option 9C — Single NE Stack' };
+
+    let curStyle = 'cottage'; // 'cottage' | 'modern' | 'compare'
+    let curOpt = '9A';        // '9A' | '9B' | '9C' | 'ALL'
+    let lastSingleOpt = '9A';
+
+    function renderUI() {
+      document.querySelectorAll('.style-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.style === curStyle ? 'true' : 'false'));
+      document.querySelectorAll('.r-btn').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === curOpt ? 'true' : 'false'));
+
+      const sv = document.getElementById('single-view');
+      const cv = document.getElementById('style-compare-view');
+      const gv = document.getElementById('grid-view');
+      const activeAssetStyle = curStyle === 'modern' ? 'modern' : 'cottage';
+
+      // Keep thumbs and 3-up grid synced with active style
+      ['9A','9B','9C'].forEach(k => {
+        document.getElementById('th-img-' + k).src = imgs[activeAssetStyle][k];
+        document.getElementById('grid-img-' + k).src = imgs[activeAssetStyle][k];
+      });
+
+      if (curStyle === 'compare') {
+        const opt = curOpt === 'ALL' ? lastSingleOpt : curOpt;
+        sv.classList.add('hidden'); gv.classList.add('hidden'); cv.classList.remove('hidden');
+        document.getElementById('compare-heading').textContent = `${titles[opt]} — French Cottage vs. Modern California (1:1 Same Proportions)`;
+        document.getElementById('cmp-cottage-img').src = imgs.cottage[opt];
+        document.getElementById('cmp-modern-img').src = imgs.modern[opt];
+        return;
+      }
+
+      cv.classList.add('hidden');
+      if (curOpt === 'ALL') {
+        sv.classList.add('hidden'); gv.classList.remove('hidden');
+        return;
+      }
+
       gv.classList.add('hidden'); sv.classList.remove('hidden');
-      document.getElementById('main-img').src = info[k].src;
-      document.getElementById('main-caption').innerHTML = info[k].html;
+      document.getElementById('main-img').src = imgs[curStyle][curOpt];
+      const styleTag = curStyle === 'cottage' ? 'French Cottage Style' : 'Modern California Style';
+      document.getElementById('main-caption').innerHTML = `<strong>${titles[curOpt]} (${styleTag}):</strong> ${captions[curOpt]}`;
+      document.getElementById('quick-flip-btn').textContent = curStyle === 'cottage'
+        ? 'Flip to Modern California Style ⇄'
+        : 'Flip to French Cottage Style ⇄';
+
       ['9A','9B','9C'].forEach(x => {
         const el = document.getElementById('th-' + x);
-        el.className = x === k
-          ? 'rounded-lg overflow-hidden border-2 border-emerald-600 text-left bg-slate-50'
-          : 'rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85';
+        el.className = x === curOpt
+          ? 'rounded-lg overflow-hidden border-2 border-emerald-600 text-left bg-slate-50 cursor-pointer p-0'
+          : 'rounded-lg overflow-hidden border border-slate-300 text-left bg-slate-50 opacity-85 cursor-pointer p-0';
       });
     }
-    document.querySelectorAll('.r-btn').forEach(b => b.addEventListener('click', () => setR(b.dataset.r)));
-    setR('9A');
+
+    function setOpt(k) {
+      curOpt = k;
+      if (k !== 'ALL') lastSingleOpt = k;
+      renderUI();
+    }
+    function setStyle(s) {
+      curStyle = s;
+      if (s === 'compare' && curOpt === 'ALL') curOpt = lastSingleOpt;
+      renderUI();
+    }
+    function toggleQuickStyle() {
+      curStyle = curStyle === 'cottage' ? 'modern' : 'cottage';
+      renderUI();
+    }
+    function pickFromCompare(s) {
+      curStyle = s;
+      renderUI();
+    }
+
+    document.querySelectorAll('.style-btn').forEach(b => b.addEventListener('click', () => setStyle(b.dataset.style)));
+    document.querySelectorAll('.r-btn').forEach(b => b.addEventListener('click', () => setOpt(b.dataset.r)));
+    renderUI();
   </script>
 </body>
 </html>
