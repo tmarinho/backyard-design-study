@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Backyard Study — Exact-Scale Interactive 3D Backyard Model (iPhone &amp; iPad)</title>
+  <title>Backyard Study — French Cottage Exact-Scale Interactive 3D Model (iPhone &amp; iPad)</title>
   <script src="./assets/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,7 +67,7 @@
           <a href="./blueprints.html" class="px-2 py-1 rounded-md text-[11px] sm:text-xs font-semibold text-slate-700 hover:bg-white no-underline">2D Plans</a>
         </nav>
         <span class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-700 border border-emerald-600/30 whitespace-nowrap">
-          1:1 Scale · 7'×5' Bath
+          French Cottage · 7'×5' Bath
         </span>
       </div>
       <!-- Option Switcher -->
@@ -318,7 +318,7 @@
   }
 
   // =========================================================================
-  // 3. STATE & EXACT-SCALE BACKYARD SCENE BUILDER
+  // 3. STATE & EXACT-SCALE Backyard SCENE BUILDER
   // =========================================================================
   const state = {
     option: '9A',
@@ -428,37 +428,96 @@
     sc.addBox(gasStubX, 1.2, 125.0, gasStubX + 0.18, 1.9, 125.7, '#ea580c', { edgeHex: '#7c2d12' });
   }
 
+  function addCottageColumn(sc, px, pz, yTop) {
+    // Classic French Cottage white square wood column with traditional plinth base & molded capital
+    const colW = 0.56, baseW = 0.80, capW = 0.82;
+    sc.addBox(px - baseW/2, 0.0, pz - baseW/2, px + baseW/2, 0.72, pz + baseW/2, '#f8fafc', { edgeHex: '#94a3b8' });
+    sc.addBox(px - colW/2, 0.72, pz - colW/2, px + colW/2, yTop - 0.34, pz + colW/2, '#f4f2ec', { edgeHex: '#94a3b8' });
+    sc.addBox(px - capW/2, yTop - 0.34, pz - capW/2, px + capW/2, yTop, pz + capW/2, '#f8fafc', { edgeHex: '#94a3b8' });
+  }
+
+  function addHipRoof(sc, x1, z1, x2, z2, yEave, yPeak) {
+    // Low-pitched weathered-grey architectural shingle cottage hip roof matching main house
+    const w = x2 - x1, d = z2 - z1;
+    const inset = Math.min(w, d) * 0.44;
+    let rx1, rz1, rx2, rz2;
+    if (w >= d) {
+      rx1 = x1 + inset; rx2 = x2 - inset;
+      rz1 = (z1 + z2) / 2; rz2 = rz1;
+    } else {
+      rz1 = z1 + inset; rz2 = z2 - inset;
+      rx1 = (x1 + x2) / 2; rx2 = rx1;
+    }
+    const cLight = '#74706b', cMid = '#66625d', cDark = '#595550';
+    const b = -1.6;
+    if (w >= d) {
+      sc.addSubdivQuad([x1, yEave, z2], [x2, yEave, z2], [rx2, yPeak, rz2], [rx1, yPeak, rz1], cLight, { maxStep: 5.0, bias: b });
+      sc.addSubdivQuad([x2, yEave, z1], [x1, yEave, z1], [rx1, yPeak, rz1], [rx2, yPeak, rz2], cMid,   { maxStep: 5.0, bias: b });
+      sc.addPoly([[x1, yEave, z1], [x1, yEave, z2], [rx1, yPeak, rz1]], cDark, { bias: b });
+      sc.addPoly([[x2, yEave, z2], [x2, yEave, z1], [rx2, yPeak, rz2]], cDark, { bias: b });
+    } else {
+      sc.addSubdivQuad([x2, yEave, z2], [x2, yEave, z1], [rx1, yPeak, rz1], [rx2, yPeak, rz2], cLight, { maxStep: 5.0, bias: b });
+      sc.addSubdivQuad([x1, yEave, z1], [x1, yEave, z2], [rx2, yPeak, rz2], [rx1, yPeak, rz1], cMid,   { maxStep: 5.0, bias: b });
+      sc.addPoly([[x1, yEave, z1], [x2, yEave, z1], [rx1, yPeak, rz1]], cDark, { bias: b });
+      sc.addPoly([[x2, yEave, z2], [x1, yEave, z2], [rx2, yPeak, rz2]], cDark, { bias: b });
+    }
+  }
+
+  function addCottageShedSlope(sc, x1, z1, x2, z2, yLowZ1, yHighZ2) {
+    // Graceful sloped shingle roof on NW veranda arm rising smoothly to meet ADU wall
+    const b = -1.4;
+    sc.addSubdivQuad([x1, yLowZ1, z1], [x2, yLowZ1, z1], [x2, yHighZ2, z2], [x1, yHighZ2, z2], '#6b6762', { maxStep: 4.5, bias: b });
+    sc.addPoly([[x1, yLowZ1, z1], [x1, yHighZ2, z2], [x1, yLowZ1, z2]], '#f4f2ec', { bias: b });
+    sc.addPoly([[x2, yLowZ1, z1], [x2, yLowZ1, z2], [x2, yHighZ2, z2]], '#f4f2ec', { bias: b });
+  }
+
   function drawFoldingGlassWall(sc, axis, fixedCoord, s1, s2, yBot, yTop, isOpen) {
-    const frameHex = '#27303c', glassHex = '#8ecae6', thick = 0.22;
+    // Classic French Cottage white multi-pane divided-lite folding glass doors!
+    const frameHex = '#f8fafc', muntinHex = '#ffffff', glassHex = '#9ecae6', thick = 0.24;
     if (axis === 'z') {
-      sc.addBox(s1, yTop - 0.22, fixedCoord - thick/2, s2, yTop, fixedCoord + thick/2, frameHex);
-      sc.addBox(s1, yBot, fixedCoord - thick/2, s2, yBot + 0.14, fixedCoord + thick/2, frameHex);
+      sc.addBox(s1, yTop - 0.24, fixedCoord - thick/2, s2, yTop, fixedCoord + thick/2, frameHex, { edgeHex: '#94a3b8' });
+      sc.addBox(s1, yBot, fixedCoord - thick/2, s2, yBot + 0.14, fixedCoord + thick/2, frameHex, { edgeHex: '#94a3b8' });
       if (isOpen) {
-        sc.addBox(s1 + 0.08, yBot + 0.14, fixedCoord - 0.85, s1 + 1.15, yTop - 0.22, fixedCoord + 0.35, frameHex);
-        sc.addBox(s1 + 0.20, yBot + 0.3, fixedCoord - 0.75, s1 + 1.05, yTop - 0.35, fixedCoord + 0.25, glassHex, { alpha: 0.42, edges: false });
+        // Neat stacked white multi-pane French door accordion leaves at left end
+        sc.addBox(s1 + 0.08, yBot + 0.14, fixedCoord - 0.90, s1 + 1.15, yTop - 0.24, fixedCoord + 0.35, frameHex, { edgeHex: '#94a3b8' });
+        sc.addBox(s1 + 0.22, yBot + 0.45, fixedCoord - 0.80, s1 + 1.02, yTop - 0.42, fixedCoord + 0.25, glassHex, { alpha: 0.42, edges: false });
       } else {
         const n = 4, pw = (s2 - s1) / n;
         for (let i = 0; i < n; i++) {
-          const px1 = s1 + i*pw, px2 = px1 + pw;
-          sc.addBox(px1, yBot + 0.14, fixedCoord - 0.12, px1 + 0.16, yTop - 0.22, fixedCoord + 0.12, frameHex, { edges: false });
-          sc.addBox(px1 + 0.16, yBot + 0.22, fixedCoord - 0.04, px2 - 0.12, yTop - 0.26, fixedCoord + 0.04, glassHex, { alpha: 0.34, edges: false });
+          const px1 = s1 + i*pw, px2 = px1 + pw, midX = (px1 + px2) / 2;
+          sc.addBox(px1, yBot + 0.14, fixedCoord - 0.12, px1 + 0.20, yTop - 0.24, fixedCoord + 0.12, frameHex, { edges: false });
+          sc.addBox(px1 + 0.20, yBot + 0.14, fixedCoord - 0.10, px2 - 0.14, yBot + 0.72, fixedCoord + 0.10, frameHex, { edges: false });
+          sc.addBox(px1 + 0.20, yBot + 0.72, fixedCoord - 0.04, px2 - 0.14, yTop - 0.28, fixedCoord + 0.04, glassHex, { alpha: 0.36, edges: false });
+          // White French divided-lite muntin bars
+          sc.addBox(midX - 0.04, yBot + 0.72, fixedCoord - 0.06, midX + 0.04, yTop - 0.28, fixedCoord + 0.06, muntinHex, { edges: false });
+          for (const f of [0.33, 0.66]) {
+            const my = yBot + 0.72 + (yTop - 1.0 - yBot) * f;
+            sc.addBox(px1 + 0.20, my - 0.04, fixedCoord - 0.06, px2 - 0.14, my + 0.04, fixedCoord + 0.06, muntinHex, { edges: false });
+          }
         }
-        sc.addBox(s2 - 0.16, yBot + 0.14, fixedCoord - 0.12, s2, yTop - 0.22, fixedCoord + 0.12, frameHex, { edges: false });
+        sc.addBox(s2 - 0.20, yBot + 0.14, fixedCoord - 0.12, s2, yTop - 0.24, fixedCoord + 0.12, frameHex, { edges: false });
       }
     } else {
-      sc.addBox(fixedCoord - thick/2, yTop - 0.22, s1, fixedCoord + thick/2, yTop, s2, frameHex);
-      sc.addBox(fixedCoord - thick/2, yBot, s1, fixedCoord + thick/2, yBot + 0.14, s2, frameHex);
+      sc.addBox(fixedCoord - thick/2, yTop - 0.24, s1, fixedCoord + thick/2, yTop, s2, frameHex, { edgeHex: '#94a3b8' });
+      sc.addBox(fixedCoord - thick/2, yBot, s1, fixedCoord + thick/2, yBot + 0.14, s2, frameHex, { edgeHex: '#94a3b8' });
       if (isOpen) {
-        sc.addBox(fixedCoord - 0.35, yBot + 0.14, s2 - 1.15, fixedCoord + 0.85, yTop - 0.22, s2 - 0.08, frameHex);
-        sc.addBox(fixedCoord - 0.25, yBot + 0.3, s2 - 1.05, fixedCoord + 0.75, yTop - 0.35, s2 - 0.20, glassHex, { alpha: 0.42, edges: false });
+        // Neat stacked white multi-pane French door leaves at south end
+        sc.addBox(fixedCoord - 0.35, yBot + 0.14, s2 - 1.15, fixedCoord + 0.90, yTop - 0.24, s2 - 0.08, frameHex, { edgeHex: '#94a3b8' });
+        sc.addBox(fixedCoord - 0.25, yBot + 0.45, s2 - 1.02, fixedCoord + 0.80, yTop - 0.42, s2 - 0.22, glassHex, { alpha: 0.42, edges: false });
       } else {
         const n = 4, pw = (s2 - s1) / n;
         for (let i = 0; i < n; i++) {
-          const pz1 = s1 + i*pw, pz2 = pz1 + pw;
-          sc.addBox(fixedCoord - 0.12, yBot + 0.14, pz1, fixedCoord + 0.12, yTop - 0.22, pz1 + 0.16, frameHex, { edges: false });
-          sc.addBox(fixedCoord - 0.04, yBot + 0.22, pz1 + 0.16, fixedCoord + 0.04, yTop - 0.26, pz2 - 0.12, glassHex, { alpha: 0.34, edges: false });
+          const pz1 = s1 + i*pw, pz2 = pz1 + pw, midZ = (pz1 + pz2) / 2;
+          sc.addBox(fixedCoord - 0.12, yBot + 0.14, pz1, fixedCoord + 0.12, yTop - 0.24, pz1 + 0.20, frameHex, { edges: false });
+          sc.addBox(fixedCoord - 0.10, yBot + 0.14, pz1 + 0.20, fixedCoord + 0.10, yBot + 0.72, pz2 - 0.14, frameHex, { edges: false });
+          sc.addBox(fixedCoord - 0.04, yBot + 0.72, pz1 + 0.20, fixedCoord + 0.04, yTop - 0.28, pz2 - 0.14, glassHex, { alpha: 0.36, edges: false });
+          sc.addBox(fixedCoord - 0.06, yBot + 0.72, midZ - 0.04, fixedCoord + 0.06, yTop - 0.28, midZ + 0.04, muntinHex, { edges: false });
+          for (const f of [0.33, 0.66]) {
+            const my = yBot + 0.72 + (yTop - 1.0 - yBot) * f;
+            sc.addBox(fixedCoord - 0.06, my - 0.04, pz1 + 0.20, fixedCoord + 0.06, my + 0.04, pz2 - 0.14, muntinHex, { edges: false });
+          }
         }
-        sc.addBox(fixedCoord - 0.12, yBot + 0.14, s2 - 0.16, fixedCoord + 0.12, yTop - 0.22, s2, frameHex, { edges: false });
+        sc.addBox(fixedCoord - 0.12, yBot + 0.14, s2 - 0.20, fixedCoord + 0.12, yTop - 0.24, s2, frameHex, { edges: false });
       }
     }
   }
@@ -470,11 +529,11 @@
     const opt = state.option;
     const is9A = opt === '9A', is9B = opt === '9B', is9C = opt === '9C';
 
-    // A. GROUND LAYER (Layer 0 & 1 — always drawn cleanly beneath structures)
+    // A. GROUND LAYER (Grey-blue cleft bluestone patio matching existing curved steps)
     sc.addBox(-18, -0.05, 62, 66, 0.0, 146, '#d9dfd6', { ground: true, edges: false });
-    sc.addBox(0, -0.02, 76, 50, 0.01, 131, '#d9dee2', { ground: true, edges: false });
-    for (let x = 4; x < 50; x += 4) sc.addLine([x, 0.02, 97.7], [x, 0.02, 127.4], 'rgba(148,163,184,0.38)', 0.9, null, true);
-    for (let z = 100; z < 128; z += 4) sc.addLine([3.6, 0.02, z], [46.8, 0.02, z], 'rgba(148,163,184,0.38)', 0.9, null, true);
+    sc.addBox(0, -0.02, 76, 50, 0.01, 131, '#cfd5d9', { ground: true, edges: false });
+    for (let x = 4; x < 50; x += 4) sc.addLine([x, 0.02, 97.7], [x, 0.02, 127.4], 'rgba(100,116,139,0.34)', 0.9, null, true);
+    for (let z = 100; z < 128; z += 4) sc.addLine([3.6, 0.02, z], [46.8, 0.02, z], 'rgba(100,116,139,0.34)', 0.9, null, true);
 
     // Mulch beds (ground layer)
     sc.addBox(0.0, 0.0, 127.4, 50.0, 0.04, 131.0, '#6e5846', { ground: true, edges: false });
@@ -500,20 +559,20 @@
       sc.addLine([46, gy, 127.0], [46, gy, 105.7], '#7e22ce', 1.6, [6, 4], true);
     }
 
-    // B. PROPERTY FENCES (6'-6" tall, cleanly segmented)
+    // B. PROPERTY FENCES (6'-6" tall weathered cedar)
     const fh = 6.5;
     sc.addBox(-0.25, 0, 76, 0.0, fh, 131.2, '#7d6b5d', { maxStep: 5.5, edgeHex: '#4a3d33' });
     sc.addBox(50.0, 0, 76, 50.25, fh, 131.2, '#7d6b5d', { maxStep: 5.5, edgeHex: '#4a3d33' });
     sc.addBox(-0.25, 0, 131.0, 50.25, fh, 131.25, '#736153', { maxStep: 5.5, edgeHex: '#4a3d33' });
 
     // C. EXISTING MAIN HOUSE (Exact Survey: X=12.00..39.53, Z=74..97.70)
-    sc.addBox(12.00, 0.0, 74.0, 39.53, 8.20, 97.70, '#f3f1eb', { maxStep: 5.0, edgeHex: '#64748b' });
-    sc.addBox(11.0, 0.0, 79.07, 12.0, 13.5, 84.32, '#e6e3da', { edgeHex: '#64748b' });
-    sc.addBox(10.5, 8.15, 74.0, 41.0, 8.55, 99.70, '#f8fafc', { topHex: '#94a3b8', maxStep: 6.0, edgeHex: '#475569' });
-    sc.addSubdivQuad([10.5, 8.62, 99.7], [41.0, 8.62, 99.7], [38.5, 14.3, 85.8], [13.0, 14.3, 85.8], '#6b7280', { maxStep: 5.5, bias: -2.0 });
-    sc.addSubdivQuad([41.0, 8.62, 99.7], [41.0, 8.62, 74.0], [38.5, 14.3, 74.0], [38.5, 14.3, 85.8], '#575e6b', { maxStep: 5.5, bias: -2.0 });
-    sc.addSubdivQuad([10.5, 8.62, 74.0], [10.5, 8.62, 99.7], [13.0, 14.3, 85.8], [13.0, 14.3, 74.0], '#575e6b', { maxStep: 5.5, bias: -2.0 });
-    sc.addSubdivQuad([13.0, 14.3, 74.0], [38.5, 14.3, 74.0], [38.5, 14.3, 85.8], [13.0, 14.3, 85.8], '#6b7280', { maxStep: 5.5, bias: -2.0 });
+    sc.addBox(12.00, 0.0, 74.0, 39.53, 8.20, 97.70, '#f4f2ec', { maxStep: 5.0, edgeHex: '#64748b' });
+    sc.addBox(11.0, 0.0, 79.07, 12.0, 13.5, 84.32, '#e8e5dc', { edgeHex: '#64748b' });
+    sc.addBox(10.5, 8.15, 74.0, 41.0, 8.55, 99.70, '#f8fafc', { topHex: '#94a3b8', maxStep: 6.0, edgeHex: '#64748b' });
+    sc.addSubdivQuad([10.5, 8.62, 99.7], [41.0, 8.62, 99.7], [38.5, 14.3, 85.8], [13.0, 14.3, 85.8], '#6e6a65', { maxStep: 5.5, bias: -2.0 });
+    sc.addSubdivQuad([41.0, 8.62, 99.7], [41.0, 8.62, 74.0], [38.5, 14.3, 74.0], [38.5, 14.3, 85.8], '#5e5a55', { maxStep: 5.5, bias: -2.0 });
+    sc.addSubdivQuad([10.5, 8.62, 74.0], [10.5, 8.62, 99.7], [13.0, 14.3, 85.8], [13.0, 14.3, 74.0], '#5e5a55', { maxStep: 5.5, bias: -2.0 });
+    sc.addSubdivQuad([13.0, 14.3, 74.0], [38.5, 14.3, 74.0], [38.5, 14.3, 85.8], [13.0, 14.3, 85.8], '#6e6a65', { maxStep: 5.5, bias: -2.0 });
 
     for (const [dx1, dx2, lbl] of [[14.21, 20.21, 'DINING DOORS'], [26.98, 32.98, 'KITCHEN DOORS']]) {
       sc.addBox(dx1, 1.30, 97.62, dx2, 7.95, 97.86, '#ffffff', { edgeHex: '#475569' });
@@ -526,7 +585,7 @@
     }
     sc.addBox(11.90, 4.4, 87.03, 12.06, 7.6, 94.59, '#7db2d4', { alpha: 0.75, edgeHex: '#334155' });
 
-    // D. TREES & SHRUBS
+    // D. TREES, BOXWOOD & FRENCH COTTAGE HYDRANGEA ACCENTS
     if (state.showTrees) {
       sc.addCylinder(-7.0, 0, 65.0, 1.9, 1.5, 13.5, 8, '#5c4b3d');
       sc.addSphere(-4.0, 18.5, 74.0, 15.0, 7.0, 14.0, '#365836', 0.86);
@@ -544,33 +603,43 @@
       for (const [sx, sz, sr, sh] of shrubs) {
         sc.addSphere(sx, sh * 0.52, sz, sr, sh * 0.48, sr, '#3d6b43', 0.96);
       }
+      // Subtle pale cream hydrangea blooms in perimeter beds (French cottage touch!)
+      for (const [hx, hz] of [[33.4, 128.3], [35.4, 128.2], [41.5, 128.1], [47.4, 122.0], [47.4, 112.0], [2.4, 103.5]]) {
+        sc.addSphere(hx, 2.1, hz, 0.65, 0.55, 0.65, '#f2efe6', 0.96);
+      }
     }
 
-    // E. MINI-ADU (WITH ROTATED 7'x5' BATH + ENLARGED STUDIO DESK!)
+    // E. FRENCH COTTAGE MINI-ADU (ROTATED 7'x5' BATH + ENLARGED STUDIO DESK!)
     const aduX1 = 4.0, aduX2 = is9A ? 20.0 : 19.0;
     const aduZ1 = is9A ? 113.0 : 111.0, aduZ2 = 127.0;
-    const flY = 0.45, wallTop = 9.45, roofTop = 10.45, wt = 0.5;
+    const flY = 0.45, wallTop = 9.45, wt = 0.5;
 
-    // Warm oak interior floor deck (put on ground layer so interior furniture always sorts cleanly above it!)
-    sc.addBox(aduX1, 0.0, aduZ1, aduX2, flY, aduZ2, '#d9c3a3', { ground: true, stroke: '#475569', strokeAlpha: 0.6 });
-    // Thin raised step rim around ADU floor
-    sc.addBox(aduX1, 0.0, aduZ1, aduX2, flY, aduZ1 + 0.15, '#64748b', { edges: false });
-    sc.addBox(aduX2 - 0.15, 0.0, aduZ1, aduX2, flY, aduZ2, '#64748b', { edges: false });
+    // Warm pale European oak interior floor deck
+    sc.addBox(aduX1, 0.0, aduZ1, aduX2, flY, aduZ2, '#dfd0b8', { ground: true, stroke: '#64748b', strokeAlpha: 0.55 });
+    sc.addBox(aduX1, 0.0, aduZ1, aduX2, flY, aduZ1 + 0.15, '#94a3b8', { edges: false });
+    sc.addBox(aduX2 - 0.15, 0.0, aduZ1, aduX2, flY, aduZ2, '#94a3b8', { edges: false });
 
-    // Exterior solid walls
-    sc.addBox(aduX1, flY, aduZ1, aduX1 + wt, wallTop, aduZ2, '#f4f1ea', { maxStep: 4.0 });
-    sc.addBox(aduX1, flY, aduZ2 - wt, aduX2, wallTop, aduZ2, '#f4f1ea', { maxStep: 4.0 });
+    // Smooth creamy-white stucco + white vertical board-and-batten accent siding!
+    sc.addBox(aduX1, flY, aduZ1, aduX1 + wt, wallTop, aduZ2, '#f5f3ed', { maxStep: 4.0, edgeHex: '#cbd5e1' });
+    sc.addBox(aduX1, flY, aduZ2 - wt, aduX2, wallTop, aduZ2, '#f5f3ed', { maxStep: 4.0, edgeHex: '#cbd5e1' });
     const nwGlassX1 = is9A ? 9.6 : 8.0;
     const neGlassZ1 = is9C ? 112.4 : (aduZ1 + 0.4);
     const neGlassZ2 = 123.2;
-    sc.addBox(aduX1, flY, aduZ1, nwGlassX1, wallTop, aduZ1 + wt, '#f4f1ea', { maxStep: 4.0 });
-    sc.addBox(aduX2 - wt, flY, neGlassZ2, aduX2, wallTop, aduZ2, '#b27441', { edgeHex: '#5c3a1e' });
-    if (is9C) sc.addBox(aduX2 - wt, flY, aduZ1, aduX2, wallTop, neGlassZ1, '#b27441', { edgeHex: '#5c3a1e' });
-    sc.addBox(aduX2 - 0.35, flY, aduZ1, aduX2, wallTop, aduZ1 + 0.35, '#27303c');
-    sc.addBox(nwGlassX1, 8.45, aduZ1, aduX2, wallTop, aduZ1 + wt, '#f4f1ea', { maxStep: 4.0 });
-    sc.addBox(aduX2 - wt, 8.45, aduZ1, aduX2, wallTop, neGlassZ2, '#f4f1ea', { maxStep: 4.0 });
+    sc.addBox(aduX1, flY, aduZ1, nwGlassX1, wallTop, aduZ1 + wt, '#f5f3ed', { maxStep: 4.0, edgeHex: '#cbd5e1' });
+    // White painted vertical board-and-batten corner wall (matching French Cottage renders!)
+    sc.addBox(aduX2 - wt, flY, neGlassZ2, aduX2, wallTop, aduZ2, '#f8f7f3', { edgeHex: '#94a3b8' });
+    // Subtle vertical board-and-batten ribs + warm bronze French coach lantern sconce
+    for (let bz = neGlassZ2 + 0.8; bz < aduZ2 - 0.4; bz += 0.9) {
+      sc.addBox(aduX2, flY + 0.1, bz, aduX2 + 0.08, wallTop - 0.1, bz + 0.14, '#e5e2d9', { edges: false });
+    }
+    sc.addBox(aduX2, 5.8, neGlassZ2 + 0.7, aduX2 + 0.45, 6.75, neGlassZ2 + 1.15, '#f59e0b', { edgeHex: '#451a03' });
+    if (is9C) sc.addBox(aduX2 - wt, flY, aduZ1, aduX2, wallTop, neGlassZ1, '#f8f7f3', { edgeHex: '#94a3b8' });
+    // Crisp white cottage corner post + white transom headers above open French folding doors
+    sc.addBox(aduX2 - 0.40, flY, aduZ1, aduX2, wallTop, aduZ1 + 0.40, '#f8fafc', { edgeHex: '#94a3b8' });
+    sc.addBox(nwGlassX1, 8.45, aduZ1, aduX2, wallTop, aduZ1 + wt, '#f8fafc', { maxStep: 4.0, edgeHex: '#cbd5e1' });
+    sc.addBox(aduX2 - wt, 8.45, aduZ1, aduX2, wallTop, neGlassZ2, '#f8fafc', { maxStep: 4.0, edgeHex: '#cbd5e1' });
 
-    drawFoldingGlassWall(sc, 'z', aduZ1 + 0.25, nwGlassX1, aduX2 - 0.35, flY, 8.45, state.doorsOpen);
+    drawFoldingGlassWall(sc, 'z', aduZ1 + 0.25, nwGlassX1, aduX2 - 0.40, flY, 8.45, state.doorsOpen);
     drawFoldingGlassWall(sc, 'x', aduX2 - 0.25, neGlassZ1, neGlassZ2, flY, 8.45, state.doorsOpen);
 
     // Rotated 7'-0" x 5'-0" Bath (X=4.5..11.5, Z=121.5..126.5)
@@ -584,9 +653,9 @@
     sc.addCylinder(8.75, flY + 0.05, 125.0, 0.52, 0.55, flY + 1.4, 8, '#f8fafc');
     sc.addBox(9.6, flY + 0.05, 124.7, 11.12, flY + 2.85, 126.4, '#c7a47e', { topHex: '#f8fafc', edgeHex: '#64748b' });
 
-    // Shared Wet-Wall Kitchen (15.8 SF)
+    // Shared Wet-Wall Shaker Kitchen (15.8 SF)
     const kitX2 = is9A ? 18.2 : 17.8;
-    sc.addBox(11.5, flY, 124.1, kitX2, flY + 3.0, 126.5, '#e7e5e4', { topHex: '#f8fafc', edgeHex: '#64748b', maxStep: 3.5 });
+    sc.addBox(11.5, flY, 124.1, kitX2, flY + 3.0, 126.5, '#f3efe6', { topHex: '#f8fafc', edgeHex: '#94a3b8', maxStep: 3.5 });
     sc.addBox(12.2, flY + 2.98, 124.5, 13.8, flY + 3.04, 125.9, '#94a3b8', { edges: false });
     sc.addBox(14.8, flY + 2.98, 124.6, 16.5, flY + 3.04, 125.8, '#1e293b', { edges: false });
 
@@ -608,13 +677,13 @@
     }
     if (state.showPeople) sc.addSeatedPerson(5.9, flY, deskMidZ, '#0f766e');
 
-    // Indoor Queen Sleeper Sofa + Guest Bed Mode
+    // Indoor Sage-Linen Queen Sleeper Sofa + Guest Bed Mode
     const sofX1 = is9A ? 12.1 : 11.8, sofX2 = sofX1 + 6.6;
     const sofZ2 = is9A ? 121.0 : 120.5, sofZ1 = sofZ2 - 3.0;
-    sc.addBox(sofX1, flY + 0.1, sofZ1, sofX2, flY + 1.45, sofZ2, '#d9e3da', { edgeHex: '#475569', maxStep: 3.5 });
-    sc.addBox(sofX1, flY + 1.45, sofZ2 - 0.65, sofX2, flY + 2.75, sofZ2, '#c5d6c7', { edgeHex: '#475569', maxStep: 3.5 });
-    sc.addBox(sofX1, flY + 0.1, sofZ1, sofX1 + 0.5, flY + 2.1, sofZ2, '#c5d6c7');
-    sc.addBox(sofX2 - 0.5, flY + 0.1, sofZ1, sofX2, flY + 2.1, sofZ2, '#c5d6c7');
+    sc.addBox(sofX1, flY + 0.1, sofZ1, sofX2, flY + 1.45, sofZ2, '#d5dfd3', { edgeHex: '#64748b', maxStep: 3.5 });
+    sc.addBox(sofX1, flY + 1.45, sofZ2 - 0.65, sofX2, flY + 2.75, sofZ2, '#c0d0be', { edgeHex: '#64748b', maxStep: 3.5 });
+    sc.addBox(sofX1, flY + 0.1, sofZ1, sofX1 + 0.5, flY + 2.1, sofZ2, '#c0d0be');
+    sc.addBox(sofX2 - 0.5, flY + 0.1, sofZ1, sofX2, flY + 2.1, sofZ2, '#c0d0be');
     if (state.guestBed) {
       const bx1 = (sofX1 + sofX2) / 2 - 2.5, bx2 = (sofX1 + sofX2) / 2 + 2.5, bz1 = sofZ2 - 6.67;
       sc.addBox(bx1, flY + 0.65, bz1, bx2, flY + 1.55, sofZ2 - 0.6, '#ffffff', { topHex: '#f1f5f9', edgeHex: '#2563eb', maxStep: 3.5 });
@@ -622,25 +691,34 @@
       zoneLabels.push({ pos: [(bx1+bx2)/2, flY + 2.2, (bz1+sofZ2)/2], text: 'QUEEN BED 60"×80"', bg: 'rgba(29,78,216,0.9)', fg: '#fff' });
     }
 
-    // ADU Roof (hidden in Cutaway)
+    // French Cottage Low-Pitched Hip Roof over ADU (hidden in Cutaway!)
+    const rSoffit = 9.0, rEaveTop = 9.65;
     if (!state.cutaway) {
-      sc.addBox(aduX1 - 0.4, wallTop, aduZ1 - 0.4, aduX2 + 0.4, roofTop, aduZ2 + 0.4, '#27303c', {
-        topHex: '#94a3b8', botHex: '#f8fafc', edgeHex: '#0f172a', maxStep: 4.5,
+      sc.addBox(aduX1 - 0.6, rSoffit, aduZ1 - 0.6, aduX2 + 0.6, rEaveTop, aduZ2 + 0.6, '#f8fafc', {
+        topHex: '#cbd5e1', botHex: '#eae4d8', edgeHex: '#94a3b8', maxStep: 5.0,
       });
+      addHipRoof(sc, aduX1 - 0.65, aduZ1 - 0.65, aduX2 + 0.65, aduZ2 + 0.65, rEaveTop - 0.01, 13.0);
     }
 
-    // F. OUTDOOR ROOF, FURNITURE & WHEELED GRILL
-    const rSoffit = 9.0, rTop = 9.75, postW = 0.42;
-    const addPost = (px, pz) => sc.addBox(px - postW/2, 0, pz - postW/2, px + postW/2, rSoffit, pz + postW/2, '#27303c', { edgeHex: '#0f172a' });
-    const patioRoofOpts = state.cutaway
+    // F. FRENCH COTTAGE VERANDA / PAVILION ROOF, COLUMNS, FURNITURE & WHEELED GRILL
+    const cottageFasciaOpts = state.cutaway
       ? { alpha: 0.14, topHex: '#d97706', botHex: '#d97706', edgeHex: '#b45309', outlineEdges: true, edgeWidth: 1.5, maxStep: 5.0 }
-      : { topHex: '#64748b', botHex: '#b97b45', edgeHex: '#0f172a', maxStep: 4.5 };
+      : { topHex: '#cbd5e1', botHex: '#e6dfd3', edgeHex: '#94a3b8', maxStep: 5.0 };
 
     if (is9A) {
-      sc.addBox(10.0, rSoffit, 104.9, 20.0, rTop, 113.0, '#27303c', patioRoofOpts);
-      sc.addBox(20.0, rSoffit, 104.9, 30.5, rTop, 121.0, '#27303c', patioRoofOpts);
-      addPost(10.3, 106.0); addPost(20.0, 106.0); addPost(30.2, 106.0);
-      addPost(30.2, 120.7); addPost(20.2, 120.7); addPost(10.3, 112.7);
+      // L-SHAPED FRENCH COTTAGE VERANDA ROOF (233 SF, 0 SF FAR)
+      sc.addBox(9.8, rSoffit, 104.8, 20.0, rEaveTop, 113.0, '#f8fafc', cottageFasciaOpts);
+      sc.addBox(20.0, rSoffit, 104.8, 30.7, rEaveTop, 121.2, '#f8fafc', cottageFasciaOpts);
+      if (!state.cutaway) {
+        addHipRoof(sc, 19.8, 104.75, 30.75, 121.25, rEaveTop - 0.01, 12.1);
+        addCottageShedSlope(sc, 9.75, 104.75, 20.05, 113.05, rEaveTop - 0.01, 11.4);
+      }
+      addCottageColumn(sc, 10.3, 105.7, rSoffit);
+      addCottageColumn(sc, 20.0, 105.7, rSoffit);
+      addCottageColumn(sc, 30.2, 105.7, rSoffit);
+      addCottageColumn(sc, 30.2, 120.7, rSoffit);
+      addCottageColumn(sc, 10.3, 112.7, rSoffit);
+
       drawLSofa3D(sc, 10.6, 106.2, 18.8, 112.4);
       drawDiningSet3D(sc, 25.25, 113.5, false);
       drawWheeledGrillAndHighTable3D(sc, 20.8, 124.2, 26.0, 124.2, 20.0);
@@ -663,9 +741,17 @@
         { pos: [39.15, 0.8, 114.2], text: 'PLAY TURF · 315 SF', bg: 'rgba(21,128,61,0.9)', fg: '#fff' },
       );
     } else if (is9B) {
-      sc.addBox(19.0, rSoffit, 107.0, 29.5, rTop, 121.0, '#27303c', patioRoofOpts);
-      addPost(19.2, 107.3); addPost(29.2, 107.3); addPost(29.2, 120.7); addPost(19.2, 120.7);
-      sc.addBox(8.0, rSoffit + 0.1, 108.0, 19.0, rTop - 0.1, 111.0, '#27303c', patioRoofOpts);
+      // SIMPLE RECTANGULAR COTTAGE DINING PAVILION (147 SF) + 3' WHITE BRACKETED EAVE (100% OPEN SKY OVER L-SOFA!)
+      sc.addBox(19.0, rSoffit, 106.8, 29.7, rEaveTop, 121.2, '#f8fafc', cottageFasciaOpts);
+      sc.addBox(8.0, rSoffit + 0.05, 107.9, 19.0, rEaveTop - 0.1, 111.0, '#f8fafc', cottageFasciaOpts);
+      if (!state.cutaway) {
+        addHipRoof(sc, 18.85, 106.75, 29.75, 121.25, rEaveTop - 0.01, 12.0);
+        addCottageShedSlope(sc, 7.95, 107.85, 19.05, 111.0, rEaveTop - 0.11, 10.4);
+      }
+      addCottageColumn(sc, 19.2, 107.3, rSoffit);
+      addCottageColumn(sc, 29.2, 107.3, rSoffit);
+      addCottageColumn(sc, 29.2, 120.7, rSoffit);
+
       drawLSofa3D(sc, 7.2, 101.2, 15.2, 107.4);
       drawDiningSet3D(sc, 24.25, 114.0, false);
       drawWheeledGrillAndHighTable3D(sc, 19.8, 124.2, 25.0, 124.2, 19.0);
@@ -686,13 +772,21 @@
         { pos: [38.65, 0.8, 114.2], text: 'PLAY TURF · 353 SF (BIGGEST!)', bg: 'rgba(21,128,61,0.92)', fg: '#fff' },
       );
     } else if (is9C) {
-      sc.addBox(19.0, rSoffit, 105.7, 30.5, rTop, 121.0, '#27303c', patioRoofOpts);
-      addPost(19.2, 106.0); addPost(30.2, 106.0); addPost(30.2, 120.7); addPost(19.2, 120.7);
-      sc.addBox(8.0, rSoffit + 0.1, 108.0, 19.0, rTop - 0.1, 111.0, '#27303c', patioRoofOpts);
-      sc.addBox(19.7, 0.15, 106.1, 22.4, 0.95, 112.1, '#a77242', { maxStep: 3.5 });
-      sc.addBox(19.8, 0.95, 106.2, 22.3, 1.48, 112.0, '#efe9dd', { edgeHex: '#94a3b8', maxStep: 3.5 });
-      sc.addBox(19.7, 0.95, 106.1, 20.25, 2.72, 112.1, '#dfd6c5', { edgeHex: '#64748b', maxStep: 3.5 });
-      sc.addBox(23.6, 1.12, 107.2, 25.9, 1.32, 111.0, '#b98350', { topHex: '#c89562' });
+      // WIDE SINGLE RECTANGULAR COTTAGE PAVILION (176 SF) + 3' WHITE EAVE (WIDE-OPEN HOUSE COURTYARD!)
+      sc.addBox(19.0, rSoffit, 105.5, 30.7, rEaveTop, 121.2, '#f8fafc', cottageFasciaOpts);
+      sc.addBox(8.0, rSoffit + 0.05, 107.9, 19.0, rEaveTop - 0.1, 111.0, '#f8fafc', cottageFasciaOpts);
+      if (!state.cutaway) {
+        addHipRoof(sc, 18.85, 105.45, 30.75, 121.25, rEaveTop - 0.01, 12.1);
+        addCottageShedSlope(sc, 7.95, 107.85, 19.05, 111.0, rEaveTop - 0.11, 10.4);
+      }
+      addCottageColumn(sc, 19.2, 106.0, rSoffit);
+      addCottageColumn(sc, 30.2, 106.0, rSoffit);
+      addCottageColumn(sc, 30.2, 120.7, rSoffit);
+
+      sc.addBox(19.7, 0.15, 106.1, 22.4, 0.95, 112.1, '#a89278', { maxStep: 3.5 });
+      sc.addBox(19.8, 0.95, 106.2, 22.3, 1.48, 112.0, '#f3efe6', { edgeHex: '#94a3b8', maxStep: 3.5 });
+      sc.addBox(19.7, 0.95, 106.1, 20.25, 2.72, 112.1, '#e5dfd2', { edgeHex: '#64748b', maxStep: 3.5 });
+      sc.addBox(23.6, 1.12, 107.2, 25.9, 1.32, 111.0, '#b59c80', { topHex: '#c4ad93' });
       sc.addBox(27.1, 0.15, 106.4, 29.7, 1.45, 109.0, '#efe9dd', { edgeHex: '#64748b' });
       sc.addBox(27.1, 1.45, 106.4, 29.7, 2.65, 106.95, '#dfd6c5', { edgeHex: '#64748b' });
       drawDiningSet3D(sc, 24.9, 116.9, true);
